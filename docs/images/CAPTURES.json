@@ -788,5 +788,14 @@
         "sha256": "66dda5a004a6935be78e6157f5f0f1531113c88347caaeaa4037f2277143d9ce"
       }
     ]
+  },
+  "gallery_0_9_16": {
+    "source": "Beetle PCE Fast, capture ROM using production gallery renderer and public manager TPA3 assets",
+    "game": "Batman (Japan) (En)",
+    "scale": "3x nearest neighbour",
+    "files": {
+      "console-gallery-cover.png": "4c48f7e800f41dbfccb224444998854dfa304884452854ac6d430a3f3171a1fa",
+      "console-gallery-screen.png": "70343f6a27fbbc828b6377c695561619e42277268329de1f8ac77cb7cb7cd18f"
+    }
   }
 }

@@ -6,7 +6,7 @@
 
 L’interface de l’application est actuellement en anglais. Ce guide traduit les instructions ; les noms des boutons correspondent à ceux de l’application.
 
-Pour **Catalog Manager 0.2.0-rc6** et **TeoPCE 0.9.15**. Créez votre propre catalogue à partir de vos jeux : la collection de l’auteur, un abonnement à une IA ou une clé API ne sont pas nécessaires.
+Pour **Catalog Manager 0.2.0-rc7** et **TeoPCE 0.9.16**. Créez votre propre catalogue à partir de vos jeux : la collection de l’auteur, un abonnement à une IA ou une clé API ne sont pas nécessaires.
 
 ![Bibliothèque de jeux sur la console affichée en grille de jaquettes](images/console-grid.png)
 
@@ -22,9 +22,9 @@ Sauvegardez la carte SD, notamment les sauvegardes de `edturbo` et l’état exi
 
 ## Télécharger et ouvrir
 
-Téléchargez le ZIP de votre plateforme depuis la [version RC6](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc6) et extrayez-le entièrement. L’archive source générée automatiquement par GitHub est destinée au développement ; ce n’est pas une application autonome.
+Téléchargez le ZIP de votre plateforme depuis la [version RC7](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc7) et extrayez-le entièrement. L’archive source générée automatiquement par GitHub est destinée au développement ; ce n’est pas une application autonome.
 
-Si RC4 est déjà installé, sauvegardez la carte et remplacez le fichier `TeoPCE.pce` à la racine par [la nouvelle version](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/TeoPCE.pce). Conservez `00TEOPCE`, vos jeux et tout journal de récupération existant. Si le dossier `edturbo/gamedata` manque, créez-le et laissez-le vide. Éjectez la carte et lancez TeoPCE. Utilisez le gestionnaire RC6 pour la prochaine mise à jour du catalogue.
+Si RC4 ou RC6 est déjà installé, sauvegardez la carte et remplacez le fichier `TeoPCE.pce` à la racine par [la nouvelle version](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc7/TeoPCE.pce). Conservez `00TEOPCE`, vos jeux et tout journal de récupération existant. Si le dossier `edturbo/gamedata` manque, créez-le et laissez-le vide. Éjectez la carte et lancez TeoPCE. Utilisez le gestionnaire RC7 pour la prochaine mise à jour du catalogue.
 
 **Mac :** ouvrez `TeoPCE Catalog Manager.app`. Ce téléchargement est destiné à Apple Silicon, signé ad hoc et non notarié par Apple. Si le premier lancement est bloqué, vérifiez le téléchargement et sa somme de contrôle, puis utilisez, si proposé, **Réglages Système → Confidentialité et sécurité → Ouvrir quand même**. Ne désactivez pas Gatekeeper globalement. Il n’existe pas de version empaquetée pour Mac Intel.
 
@@ -34,12 +34,12 @@ Les applications empaquetées ne nécessitent pas d’installation séparée de 
 
 ```sh
 # macOS Terminal
-shasum -a 256 TeoPCE-Manager-0.2.0-rc6-macOS-arm64.zip
+shasum -a 256 TeoPCE-Manager-0.2.0-rc7-macOS-arm64.zip
 ```
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\TeoPCE-Manager-0.2.0-rc6-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\TeoPCE-Manager-0.2.0-rc7-Windows-x64.zip -Algorithm SHA256
 ```
 
 ## Sélectionner et préparer
@@ -113,7 +113,7 @@ Le bas de l’écran affiche les commandes disponibles pour l’écran actuel.
 | --- | --- |
 | Liste des jeux | Croix directionnelle : sélectionner/changer de page ; **I** détails ; **SELECT** recherche/filtres ; **RUN** jouer |
 | Détails | **I** galerie ; **II** retour ; **SELECT** menu du jeu ; **RUN** jouer ; haut/bas texte ; gauche/droite jeu |
-| Galerie | Gauche/droite parcourt les jeux de la sélection. **I** alterne entre jaquette et capture. **II** ouvre la fiche du jeu affiché. |
+| Galerie | Gauche/droite parcourt les jeux correspondant aux filtres actifs. **I** alterne entre jaquette et capture. **II** ouvre la fiche du jeu affiché. |
 | Menu du jeu | Démarrer, favori, cheats, informations de fichier, retour à EverDrive |
 | Cheats | **I** activer/désactiver ou instructions ; **SELECT** options ; **II** annuler ; gauche/droite page ; **RUN** enregistrer et revenir |
 
@@ -136,7 +136,9 @@ Dans la bibliothèque, appuyez sur **SELECT** pour ouvrir **FIND AND FILTERS**. 
 
 Les filtres se combinent. Choisissez par exemple **Original releases + HuCard + Action**. La bibliothèque ordinaire est classée de A à Z ; Recently opened suit l’ordre de l’historique. Cette version ne propose pas de tri par année ou éditeur. Les filtres ne modifient que la liste affichée ; ils ne déplacent aucun fichier. Dans une bibliothèque filtrée, **II** efface les filtres.
 
-Le titre sélectionné apparaît au-dessus de la liste ou de la grille, avec retour à la ligne pour les noms longs. Les détails indiquent le support, la région, le genre, l’année si elle est connue, ainsi que la description et les informations disponibles sur le développeur et l’éditeur. Appuyez sur **I** pour ouvrir la galerie. Le gestionnaire prépare des images de 192×144 pixels à partir des illustrations disponibles. Les anciennes cartes peuvent afficher leurs vignettes existantes.
+Le titre sélectionné apparaît au-dessus de la liste ou de la grille, avec retour à la ligne pour les noms longs. Les détails indiquent le support, la région, le genre, l’année si elle est connue, ainsi que la description et les informations disponibles sur le développeur et l’éditeur. Appuyez sur **I** pour ouvrir la galerie. Le gestionnaire prépare des images de 192×144 pixels à partir des illustrations disponibles. Les anciennes cartes peuvent afficher leurs vignettes existantes. Une actualisation normale réutilise les images de la carte ; les anciennes vignettes peuvent être agrandies sans gagner en détail.
+
+Pour recréer les images de galerie à partir des originaux disponibles, utilisez une **carte séparée ou une copie de travail** : sauvegardez la carte d’origine, copiez les jeux et `edturbo` sur la nouvelle carte, sans y copier `00TEOPCE` ni `TeoPCE.pce`. Dans RC7, sélectionnez cette carte, préparez le catalogue avec les images en ligne activées, vérifiez-le et installez-le, puis éjectez la carte. La carte d’origine reste intacte. Le nouveau catalogue ne reprend pas les réglages TeoPCE, favoris, choix de cheats ou modifications stockées uniquement sur la carte : rétablissez-les si nécessaire. Les sauvegardes dans `edturbo` sont incluses dans la copie. Les images disponibles varient. Sur la carte existante, vous pouvez aussi remplacer des jaquettes une par une avec **Edit → Choose cover… → Save edits → Refresh collection**, puis vérifier et installer ; gardez les fichiers choisis disponibles. Cette commande ne remplace pas les captures.
 
 Ajoutez ou retirez un favori via **Details → SELECT → Add/Remove favorite**. Jusqu’à 64 favoris et huit jeux récemment ouverts sont conservés. L’historique enregistre les fiches de jeux ouvertes, pas une durée de jeu mesurée. Au redémarrage, TeoPCE sélectionne l’entrée disponible la plus récente de l’historique dans la bibliothèque non filtrée. Les préférences de vue et de thème sont également enregistrées.
 
@@ -208,4 +210,4 @@ Pour restaurer : fermez le gestionnaire, copiez ailleurs les éléments actuels 
 
 Utilisez le [formulaire de signalement](https://github.com/marvelfamily/TeoPCE/issues/new/choose) en indiquant les versions, les étapes, le texte de l’erreur et la comparaison avec le lancement natif. Masquez les chemins absolus personnels. Ne joignez ni jeux, ni BIOS, ni sauvegardes, ni images complètes de cartes.
 
-Les vérifications manuelles, de plateforme et matérielles encore en attente pour RC6 figurent dans [RELEASE-STATUS.md](../RELEASE-STATUS.md). Les attributions et conditions de redistribution figurent dans [THIRD-PARTY.md](../THIRD-PARTY.md) ; les cartes préparées conservent les attributions des métadonnées et cheats sous `00TEOPCE/data`.
+Les vérifications manuelles, de plateforme et matérielles encore en attente pour RC7 figurent dans [RELEASE-STATUS.md](../RELEASE-STATUS.md). Les attributions et conditions de redistribution figurent dans [THIRD-PARTY.md](../THIRD-PARTY.md) ; les cartes préparées conservent les attributions des métadonnées et cheats sous `00TEOPCE/data`.

@@ -6,7 +6,9 @@ The gallery illustrates the released interface using real rendered screens. No A
 
 ## Console captures
 
-The `console-*.png` images come from a fresh preview build of **TeoPCE 0.9.13**, running its actual UI/input code through the Mednafen PCE Fast libretro core. The six-game personal sample catalog contains real artwork and supplied descriptions. Its content and cheat counts are sample-specific and can differ from a fresh manager-generated collection.
+The two `console-gallery-*.png` images show Batman (Japan) (En) in 0.9.16. A capture ROM runs the production gallery renderer on the cover and screenshot prepared by the public manager. The Beetle PCE Fast emulator supplied the video frames. The hardware check is documented in the [release checks](../RELEASE-STATUS.md).
+
+The other `console-*.png` images come from a fresh preview build of **TeoPCE 0.9.13**, running its actual UI/input code through the Mednafen PCE Fast libretro core. The six-game personal sample catalog contains real artwork and supplied descriptions. Its content and cheat counts are sample-specific and can differ from a fresh manager-generated collection.
 
 Video frames are **352 × 243**, saved at **1056 × 729** by repeating each source pixel exactly three times in each direction. PNG is lossless. This keeps the original pixels sharp without smoothing, AI upscaling, colour replacement or retouching. A TV/scaler can present a different aspect ratio or colour rendition.
 

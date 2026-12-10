@@ -4,11 +4,23 @@ import json
 import os
 from pathlib import Path
 import shutil
-import tempfile
 import uuid
 
 import library_media as media
 import prepare_library
+
+
+def _ignore_vanished_file(function, path, error):
+    # FAT on macOS may remove an AppleDouble sidecar along with its file.
+    if not isinstance(error[1], FileNotFoundError):
+        raise error[1]
+
+
+def _remove(path):
+    if path.is_dir():
+        shutil.rmtree(path, onerror=_ignore_vanished_file)
+    elif path.exists():
+        path.unlink()
 
 
 def install(prepared, target, backups):
@@ -70,7 +82,6 @@ def _install(prepared, target, backups):
     backup = backups / ("installation-" + uuid.uuid4().hex)
     backup.mkdir()
     originals = ["TeoPCE.pce", "00TEOPCE"]
-    present = []
     for name in originals:
         source = target / name
         if source.is_symlink():
@@ -82,13 +93,17 @@ def _install(prepared, target, backups):
                     raise ValueError("Application data must not contain symbolic links")
                 if p.is_file() and media.fingerprint(p)["sha256"] != media.fingerprint(backup / name / p.relative_to(source))["sha256"]:
                     raise ValueError("Backup verification failed")
-            present.append(name)
         elif source.is_file():
             media.copy_verified(source, backup / name, media.fingerprint(source))
-            present.append(name)
     token = uuid.uuid4().hex
-    stage = target / (".teopce-stage-" + token)
-    stage.mkdir()
+    # macOS FAT32 can leave an invalid '..' entry when moving a directory
+    # from a nested staging folder to the volume root. Rename siblings only.
+    staged = {name: target / f".teopce-new-{token}-{name}" for name in originals}
+    retired = {name: target / f".teopce-old-{token}-{name}" for name in originals}
+    for path in (*staged.values(), *retired.values()):
+        if os.path.lexists(path):
+            raise FileExistsError(path)
+    saved = []
     promoted = []
     cleanup = False
     try:
@@ -96,26 +111,22 @@ def _install(prepared, target, backups):
             source = prepared / name
             if source.is_dir():
                 # FAT/exFAT store the console bytes, not the Mac source's file flags.
-                prepare_library.copy_tree_checked(source, stage / name)
-                if any(p.is_symlink() for p in (stage / name).rglob("*")):
+                prepare_library.copy_tree_checked(source, staged[name])
+                if any(p.is_symlink() for p in staged[name].rglob("*")):
                     raise ValueError("Application data must not contain symbolic links")
                 for p in source.rglob("*"):
                     if any(part.startswith(".") for part in p.relative_to(source).parts):
                         continue
-                    if p.is_file() and media.fingerprint(p)["sha256"] != media.fingerprint(stage / name / p.relative_to(source))["sha256"]:
+                    if p.is_file() and media.fingerprint(p)["sha256"] != media.fingerprint(staged[name] / p.relative_to(source))["sha256"]:
                         raise ValueError("Staged write verification failed")
             else:
-                media.copy_verified(source, stage / name, media.fingerprint(source))
+                media.copy_verified(source, staged[name], media.fingerprint(source))
         for name in originals:
             destination = target / name
             if destination.exists():
-                os.rename(destination, stage / (name + ".old"))
-            try:
-                os.rename(stage / name, destination)
-            except BaseException:
-                if (stage / (name + ".old")).exists():
-                    os.rename(stage / (name + ".old"), destination)
-                raise
+                os.rename(destination, retired[name])
+                saved.append(name)
+            os.rename(staged[name], destination)
             promoted.append(name)
         prepare_library.verify_result(target)
         # The stock OS normally creates this directory after the first game.
@@ -127,15 +138,12 @@ def _install(prepared, target, backups):
         return result
     except BaseException:
         for name in reversed(promoted):
-            destination = target / name
-            if destination.is_dir():
-                shutil.rmtree(destination)
-            elif destination.exists():
-                destination.unlink()
-            if (stage / (name + ".old")).exists():
-                os.rename(stage / (name + ".old"), destination)
+            _remove(target / name)
+        for name in reversed(saved):
+            os.rename(retired[name], target / name)
         cleanup = True
         raise
     finally:
         if cleanup:
-            shutil.rmtree(stage, ignore_errors=True)
+            for path in (*staged.values(), *retired.values()):
+                _remove(path)

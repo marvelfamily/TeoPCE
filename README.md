@@ -6,34 +6,35 @@ Pick a cover. Read about the game. Find an old favourite — or something you ha
 
 The companion **Catalog Manager for Mac and Windows** prepares your own collection. No AI subscription, account or API key is needed.
 
-[**Download RC6**](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc6) · [**Explore the visual tour**](docs/TOUR.md) · [Report an issue](https://github.com/marvelfamily/TeoPCE/issues/new/choose)
+[**Download RC7**](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc7) · [**Explore the visual tour**](docs/TOUR.md) · [Report an issue](https://github.com/marvelfamily/TeoPCE/issues/new/choose)
 
 [![Portable checks](https://github.com/marvelfamily/TeoPCE/actions/workflows/checks.yml/badge.svg)](https://github.com/marvelfamily/TeoPCE/actions/workflows/checks.yml)
 [![Build Catalog Manager](https://github.com/marvelfamily/TeoPCE/actions/workflows/release.yml/badge.svg)](https://github.com/marvelfamily/TeoPCE/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
-| Browse by cover | Keep the titles in view |
-| --- | --- |
-| [![Six-cover grid in the Neon theme](docs/images/console-grid.png)](docs/images/console-grid.png) | [![Game list with artwork, year and Classic theme](docs/images/console-list.png)](docs/images/console-list.png) |
-| Six covers, a highlighted selection and the selected title above. | A readable list, artwork and release facts alongside it. |
+## New in RC7 · A closer look at your games
 
-*Real TeoPCE 0.9.13 interface, captured from the emulator UI preview with a sample catalog. Lossless PNGs enlarged exactly 3×; click any image for the full file. [Capture details](docs/SCREENSHOTS.md).*
+| Batman · box art | Batman · game screen |
+| --- | --- |
+| [![Batman box art in the 192×144 gallery](docs/images/console-gallery-cover.png)](docs/images/console-gallery-cover.png) | [![Batman gameplay in the same gallery](docs/images/console-gallery-screen.png)](docs/images/console-gallery-screen.png) |
+
+Press **I** on a game card to open its artwork at **192×144**. Left and right browse games within your current filter. Use **I** to switch between the cover and screenshot, then **II** to open the card for the game on screen. These emulator captures show the RC7 gallery renderer. [Capture details](docs/SCREENSHOTS.md)
+
+The catalog now fits **2,048 games**. We tested that limit with a generated collection. On a CoreGrafx with a Turbo EverDrive Pro, we checked the gallery and launched Batman on HuCard and Black Hole Assault on CD from a card prepared with the public manager. [Release checks](RELEASE-STATUS.md)
 
 **Read the guide:** [English](docs/USER-GUIDE.md) · [Deutsch](docs/USER-GUIDE-DE.md) · [Français](docs/USER-GUIDE-FR.md) · [Español](docs/USER-GUIDE-ES.md) · [Italiano](docs/USER-GUIDE-IT.md) · [Українська](docs/USER-GUIDE-UK.md)
 
-**Current release candidate:** Catalog Manager **0.2.0-rc6** for Mac and Windows, with console ROM **0.9.15**. This update fixes first launches on freshly prepared cards. Black Hole Assault (Japan) reached combat on a CoreGrafx with all cheats off. [Release checks](RELEASE-STATUS.md)
-
-**In development:** The 0.9.16 console build supports 2,048 catalog entries. Open a game card and press **I** to browse its artwork at 192×144. Left/right follows your active filter, **I** switches cover and screenshot, and **II** returns to the displayed game. Catalog Manager prepares the gallery from the images available for your own library.
+**Catalog Manager 0.2.0-rc7** for Mac and Windows includes **TeoPCE 0.9.16** for the console.
 
 ## Download and start
 
 | Computer | Download | Notes |
 | --- | --- | --- |
-| Mac with Apple Silicon | [macOS arm64 ZIP](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/TeoPCE-Manager-0.2.0-rc6-macOS-arm64.zip) | Standalone app; ad-hoc signed, not notarized |
-| Windows with x64 application support | [Windows x64 ZIP](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/TeoPCE-Manager-0.2.0-rc6-Windows-x64.zip) | Windows x64 application, unsigned |
-| Developers | [Source ZIP](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/TeoPCE-Manager-0.2.0-rc6-source.zip) | Python tools, C ROM sources, tests and licensed resources |
+| Mac with Apple Silicon | [macOS arm64 ZIP](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc7/TeoPCE-Manager-0.2.0-rc7-macOS-arm64.zip) | Standalone app; ad-hoc signed, not notarized |
+| Windows with x64 application support | [Windows x64 ZIP](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc7/TeoPCE-Manager-0.2.0-rc7-Windows-x64.zip) | Windows x64 application, unsigned |
+| Developers | [Source ZIP](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc7/TeoPCE-Manager-0.2.0-rc7-source.zip) | Python tools, C ROM sources, tests and licensed resources |
 
-[SHA-256 checksums](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/SHA256SUMS.txt) accompany all archives. Packaged apps need no separate Python. Intel Mac users can run the Python source version.
+[SHA-256 checksums](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc7/SHA256SUMS.txt) accompany all archives. Packaged apps need no separate Python. Intel Mac users can run the Python source version.
 
 1. Start with a backed-up SD that already boots your games through the native EverDrive menu. Supply your own games, CD BIOS and firmware.
 2. Extract and open the manager. **Choose card…** selects the root containing `edturbo`.
@@ -43,20 +44,27 @@ The companion **Catalog Manager for Mac and Windows** prepares your own collecti
 
 The manager installs the ROM **with its matching catalog**. A ROM alone is not a complete setup. First-launch help, editing, updates and recovery are in the [complete guide](docs/USER-GUIDE.md).
 
-### Already using RC4?
+### Upgrading an existing card
 
-Back up your card. Download [the replacement TeoPCE.pce](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/TeoPCE.pce) and replace the file of the same name at the SD root. Keep your games, `00TEOPCE` and any pending recovery journal. If `edturbo/gamedata` is missing, create that empty directory. Safely eject and open TeoPCE from the EverDrive menu. This update uses your existing catalog. For future library changes use the RC6 manager.
+Back up your card first. For the full gallery experience, open the card in the RC7 manager, **Prepare / Refresh collection**, review the result and **Install on card**. The manager prepares 192×144 gallery images from available artwork and installs the matching ROM and catalog together. Older catalogs can still show their existing thumbnails. Keep your games, native files and any pending recovery journal; see the [guide](docs/USER-GUIDE.md) for recovery and update details.
 
 ## Made for the two-button controller
+
+| Browse by cover | Keep the titles in view |
+| --- | --- |
+| [![Six-cover grid in the Neon theme](docs/images/console-grid.png)](docs/images/console-grid.png) | [![Game list with artwork, year and Classic theme](docs/images/console-list.png)](docs/images/console-list.png) |
+| Six covers, a highlighted selection and the selected title above. | A readable list, artwork and release facts alongside it. |
+
+*Real TeoPCE 0.9.13 interface, captured from the emulator UI preview with a sample catalog. Lossless PNGs enlarged exactly 3×; click any image for the full file. [Capture details](docs/SCREENSHOTS.md).*
 
 **I** opens the game card. **SELECT** brings up search and filters. **RUN** starts the selected game. The footer changes with each screen, so the controls stay close at hand.
 
 | Read before you play | A closer look |
 | --- | --- |
 | [![Air Zonk game card: cover, 1992, developer, publisher and description](docs/images/console-detail.png)](docs/images/console-detail.png) | [![Air Zonk card displaying its game screenshot](docs/images/console-screenshot.png)](docs/images/console-screenshot.png) |
-| Covers, year, genre, region, developer/publisher and your descriptions. | Press I to switch between available cover and game screenshot. |
+| Covers, year, genre, region, developer/publisher and your descriptions. | The screenshot on the right shows the older 0.9.13 card; in RC7, press I to open the gallery. |
 
-- **Choose your view:** list with artwork or a six-cover grid; longer selected titles wrap above the collection.
+- **Choose your view:** list with artwork or a six-cover grid; longer selected titles wrap above the collection. Open the gallery from a game card and browse within the current filter.
 - **Find a game:** A–Z order, title-prefix keyboard, first-letter and genre pickers.
 - **Combine filters:** media, region/English patch, category, favourites/recent and available cheats.
 - **Keep your place:** up to 64 favourites, eight recently opened games, saved view/theme and selection of the latest available history entry on restart.
