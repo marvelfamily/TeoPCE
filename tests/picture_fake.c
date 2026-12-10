@@ -273,7 +273,7 @@ static int two_errors(void) {
         CHECK(picture_draw(7,0,0,0,0)==0x52);
         CHECK(reads==i && closes==1 && !opened && !maps && !invalid);
         if(i<=2) CHECK(!colors && !loads);
-        else CHECK(colors==32 && loads==i-3);
+        else CHECK(colors==32 && loads == i - 3u);
     }
     two_image();readable_size=3549;
     CHECK(picture_draw(7,0,0,0,0)==0x53 && reads==11 && loads==8 && !maps && closes==1);
