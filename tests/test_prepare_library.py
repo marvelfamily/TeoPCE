@@ -22,12 +22,12 @@ class LibraryPreparationTests(unittest.TestCase):
                                "--library", str(library), "--output", str(output),
                                "--offline", *map(str, extra)], capture_output=True, text=True)
 
-    def check_native_readers(self, card, base):
+    def check_native_readers(self, card, base, expected=3):
         compiler = shutil.which("cc")
         if compiler is None:
             self.skipTest("C compiler unavailable for native reader integration")
         exe = base / "reader"
-        modules = ["catalog", "find", "recent", "preferences", "pack", "card_io",
+        modules = ["matches", "catalog", "find", "recent", "preferences", "pack", "card_io",
                    "launch", "game_meta", "cheat_index"]
         command = [compiler, "-std=c99", '-DTEO_APP_ROOT="00TEOPCE"',
                    "-Wno-unknown-pragmas", "-I", str(ROOT / "rom"),
@@ -37,10 +37,11 @@ class LibraryPreparationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         result = subprocess.run([str(exe), str(card)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("visible 3", result.stdout)
-        self.assertIn("category 1 2", result.stdout)
-        self.assertIn("category 2 1", result.stdout)
-        self.assertIn("launch-preflight 3", result.stdout)
+        self.assertIn(f"visible {expected}\n", result.stdout)
+        if expected == 3:
+            self.assertIn("category 1 2", result.stdout)
+            self.assertIn("category 2 1", result.stdout)
+        self.assertIn(f"launch-preflight {expected}\n", result.stdout)
 
     def fixture(self, base):
         library = base / "My collection"

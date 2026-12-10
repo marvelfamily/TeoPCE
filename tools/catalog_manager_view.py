@@ -17,7 +17,7 @@ def build_view(m):
     root = m.root
     font = "Helvetica Neue" if sys.platform == "darwin" else "Segoe UI"
     m.font = font
-    root.title("TeoPCE Catalog Manager 0.2.0-rc6")
+    root.title("TeoPCE Catalog Manager — 2,048-game test build")
     root.geometry("1240x840")
     root.minsize(1120, 760)
     root.configure(bg=PAPER)

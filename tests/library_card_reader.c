@@ -68,8 +68,55 @@ u8 native_bridge_run_guarded(const char *p, const NativeBridgeTarget *t, NativeB
 }
 
 #define CHECK(x) do { if(!(x)) { fprintf(stderr, "reader line %d: %s\n", __LINE__, #x); return 1; } } while(0)
+static int check_large_selection(Matches *indices, u8 *work) {
+    CatalogFilter filter = {0};
+    Preferences prefs = {0};
+    Recent recent = {0};
+    CatalogRecord record;
+    char titles[CATALOG_PAGE_ROWS][CATALOG_TITLE_WIDTH];
+    u32 keys[CATALOG_PAGE_ROWS];
+    u16 matched, i;
+    u8 loaded;
+
+    CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+    CHECK(matched == 2048);
+    for (i = 0; i < matched; ++i) CHECK(matches_at(indices, i) == i);
+    CHECK(!catalog_page(indices, matched, 2046, 12, titles, keys, &loaded));
+    CHECK(loaded == 2);
+    CHECK(!strcmp(titles[0], "Game2046"));
+    CHECK(!catalog_record(2047, &record) && record.kind == 2);
+    CHECK(!strcmp(record.path, "Z-disc.cue") && keys[1] == pack_key(record.reserved));
+
+    strcpy(filter.prefix, "Game2046");
+    CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+    CHECK(matched == 1 && matches_at(indices, 0) == 2046);
+    CHECK(!catalog_record(2046, &record) && record.kind == 1);
+    CHECK(!strcmp(record.path, "Game2046.pce") && keys[0] == pack_key(record.reserved));
+
+    filter.prefix[0] = 0;
+    filter.medium = 2;
+    CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+    CHECK(matched == 1 && matches_at(indices, 0) == 2047);
+    filter.medium = 0;
+    filter.cheats = 1;
+    CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+    CHECK(matched == 1 && matches_at(indices, 0) == 2046);
+
+    recent.count = 2;
+    recent.keys[0] = keys[1];
+    recent.keys[1] = keys[0];
+    filter.recent = 1;
+    filter.cheats = 0;
+    CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+    CHECK(matched == 2 && matches_at(indices, 0) == 2047 && matches_at(indices, 1) == 2046);
+    filter.cheats = 1;
+    CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+    CHECK(matched == 1 && matches_at(indices, 0) == 2046);
+    return 0;
+}
 int main(int argc, char **argv) {
-    u16 count, matched, indices[1200], year, i;
+    Matches indices;
+    u16 count, matched, year, i;
     u8 category, work[544];
     CatalogRecord record;
     CatalogFilter filter;
@@ -85,11 +132,11 @@ int main(int argc, char **argv) {
     memset(&filter, 0, sizeof(filter));
     memset(&prefs, 0, sizeof(prefs));
     memset(&recent, 0, sizeof(recent));
-    CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+    CHECK(!find_filter(&filter, &prefs, &recent, &indices, &matched, work));
     printf("visible %u\n", matched);
     for(category = 1; category <= 6; ++category) {
         filter.category = category;
-        CHECK(!find_filter(&filter, &prefs, &recent, indices, &matched, work));
+        CHECK(!find_filter(&filter, &prefs, &recent, &indices, &matched, work));
         printf("category %u %u\n", category, matched);
     }
     for(i = 0; i < count; ++i) {
@@ -100,6 +147,7 @@ int main(int argc, char **argv) {
         CHECK(!launch_metadata(i, &record, &target, &report));
         CHECK(launch_selected(i, &record, &report) == 0xef);
     }
+    if (count == 2048) CHECK(!check_large_selection(&indices, work));
     printf("launch-preflight %u\n", bridge_calls);
     CHECK(!opened);
     return 0;

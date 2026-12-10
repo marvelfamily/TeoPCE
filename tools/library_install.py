@@ -37,7 +37,7 @@ def _install(prepared, target, backups):
     if native_data.resolve() != native_data or (native_data.exists() and not native_data.is_dir()):
         raise ValueError("edturbo/gamedata must be a directory on this card")
     prepare_library.verify_result(prepared)
-    rom = media.read_file(prepared / "TeoPCE.pce", 131072)
+    rom = media.read_file(prepared / "TeoPCE.pce", 262144)
     if hashlib.sha256(rom).hexdigest() != prepare_library.ROM_SHA256:
         raise ValueError("The prepared ROM does not match this release")
     state = json.loads(media.read_file(prepared / "00TEOPCE/data/library-state.json", 16 * 1024 * 1024))

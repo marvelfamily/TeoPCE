@@ -51,7 +51,7 @@ def _prepare_preview_cheats(catalog, indices, stage, launch_path, package_root="
     stage = prep._checked_absolute(Path(stage), directory=True)
     prep.source._checked_source(stage, package_root, directory=True)
     records, generation = prep.launch.parse_catalog(catalog)
-    identities = prep._launch_rows(prep._read_input(Path(launch_path), 16384), records, generation)
+    identities = prep._launch_rows(prep._read_input(Path(launch_path), 16 + len(records) * 12), records, generation)
     entries = []
     bank = 7
     bank_bytes = 0
@@ -212,7 +212,7 @@ def build(binary_dir, preview=False, probe=False, preview_assets=None, usb_trace
                     ("probe_logic", ROOT / "rom/probe_logic.c"),
                     ("main", ROOT / "rom/probe_main.c")]
     else:
-        names = ["card_io", "ui_hint", "find", "recent", "library_ui", "device", "device_return", "input", "navigation", "preferences", "pack", "catalog", "launch",
+        names = ["matches", "card_io", "ui_hint", "find", "recent", "library_ui", "device", "device_return", "input", "navigation", "preferences", "pack", "catalog", "launch",
                  "cheat_groups", "cheat_notes", "cheat_selection", "cheat_cache", "cheat_recovery", "cheat_legacy", "game_info", "game_meta", "description", "cheat_index",
                  "cheat_store", "cheat_store_codec", "cheat_store_io", "cheat_cd"]
         if not preview:
@@ -235,21 +235,25 @@ def build(binary_dir, preview=False, probe=False, preview_assets=None, usb_trace
             command += ["-D", 'TEO_RESOURCE_ROOT="' + resource_root + '"']
         if usb_trace:
             command += ["-D", "USB_TRACE"]
+        if not probe:
+            command += ["-D", "TEOPCE_GALLERY"]
         if preview:
             command += ["-D", "PREVIEW"]
         run(command + [path])
         run([assembler, "--cpu", "HuC6280", "-t", "nes", "-I", VENDOR, "-o", output, asm])
         objects.append(output)
     linker_config = VENDOR / "pce.cfg"
-    if preview:
-        # The paged reader executes in its own bank; assets map only during memcpy.
-        # Keep native 128KiB untouched and pad this developer preview to 256KiB.
+    if not probe:
+        # Native gallery code lives in bank 16. Keep the normal cartridge
+        # arrangement through bank 15 and pad the ROM to a full 256 KiB.
         config = linker_config.read_text()
         memory = "".join(f"    BNK{bank:02}: start = $4000, size = $2000, file = %O, fill = yes;\n"
                          for bank in range(12, 28))
+        segments = "".join(f"    BNK{bank:02}: load = BNK{bank:02}, type = ro, optional = yes;\n"
+                           for bank in range(12, 19 if preview else 13))
         config = config.replace("    RAM:     start", memory + "    RAM:     start", 1)
-        config = config.replace("    BSS:      load", "    BNK12: load = BNK12, type = ro, optional = yes;\n    BNK13: load = BNK13, type = ro, optional = yes;\n    BNK14: load = BNK14, type = ro, optional = yes;\n    BNK15: load = BNK15, type = ro, optional = yes;\n    BNK16: load = BNK16, type = ro, optional = yes;\n    BNK17: load = BNK17, type = ro, optional = yes;\n    BSS:      load", 1)
-        linker_config = dest / "pce-preview.cfg"
+        config = config.replace("    BSS:      load", segments + "    BSS:      load", 1)
+        linker_config = dest / "pce-expanded.cfg"
         linker_config.write_text(config)
     run([linker, "-C", linker_config, "-o", output_rom, *objects,
          binary_dir.parent / "lib/nes.lib", "-m", dest / "memory.map"])

@@ -72,7 +72,7 @@ SD root/
 - Use `.pce` or `.cue` plus **all** referenced tracks; filenames/case must agree with the CUE.
 - ZIP, 7z, CHD, CCD and M3U are not direct inputs. Extract or convert your own media first.
 - `MODE1/2048` requires a separately verified raw-sector conversion. The manager reports it, without rewriting the disc.
-- Relative game paths must be printable ASCII and shorter than 128 bytes. At most 1,200 catalog candidates are supported.
+- Relative game paths must be printable ASCII and shorter than 128 bytes. At most 2,048 catalog candidates are supported.
 - SuperGrafx files can be recognized, but are hidden on CoreGrafx; launching them is unsupported in this release.
 - Different HuCard revisions sharing a basename can collide in native save storage; reported collisions require deliberate renaming.
 - Hidden/underscore-prefixed folders, `edturbo` and `00TEOPCE` are excluded from normal game scanning.
@@ -112,7 +112,8 @@ The footer shows the controls for the current screen.
 | Screen | Controls |
 | --- | --- |
 | Game list | D-pad select/page; **I** details; **SELECT** find/filters; **RUN** play |
-| Details | **I** picture; **II** back; **SELECT** game menu; **RUN** play; up/down text; left/right game |
+| Details | **I** gallery; **II** back; **SELECT** game menu; **RUN** play; up/down text; left/right game |
+| Gallery | Left/right browses the current selection. **I** switches between cover and screenshot. **II** opens the card for the game on screen. |
 | Game menu | Start, favourite, cheats, file information, return to EverDrive |
 | Cheats | **I** toggle/instructions; **SELECT** options; **II** cancel; left/right page; **RUN** save and return |
 
@@ -135,7 +136,7 @@ Use **SELECT** from the library to open **FIND AND FILTERS**. Up/down selects an
 
 Filters combine. For example, choose **Original releases + HuCard + Action**. The ordinary library is ordered A–Z; Recently opened uses history order. There is no year or publisher sort in this version. Filters only change the displayed list; they do not move files. **II** in a filtered library clears the filters.
 
-The selected title is shown above the list/grid, with wrapping for longer names. Details show media, region, genre, year when known, and the available description/developer/publisher information. **I** switches between cover and game screenshot where available; up/down scrolls text and left/right moves between games.
+The selected title is shown above the list/grid, with wrapping for longer names. Details show media, region, genre, year when known, and the available description/developer/publisher information. Press **I** to open the gallery. The manager prepares 192×144 images from available artwork. Older cards can display their existing thumbnails.
 
 Add or remove a favorite through **Details → SELECT → Add/Remove favorite**. Up to 64 favorites and eight recently opened games are retained. History records opened game cards, not measured playtime. On restart, TeoPCE selects the latest available history entry in the unfiltered library. View and theme preferences are saved too.
 

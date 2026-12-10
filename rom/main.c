@@ -32,6 +32,10 @@
 #define GRID_COLS 3
 #define GRID_CAPTION_WIDTH 11
 #define LIST_TITLE_WIDTH 22
+#define SCREEN_GALLERY 12
+#if defined(TEOPCE_GALLERY) || defined(PREVIEW) || !defined(__CC65__)
+#define SHOW_GALLERY 1
+#endif
 #define SCREEN_LIST 0
 #define SCREEN_DETAIL 1
 #define SCREEN_FILTER 2
@@ -45,7 +49,7 @@
 #define SCREEN_CARD_RESTART 10
 
 static CatalogRecord current;
-static u16 matches[CATALOG_MAX];
+static Matches matches;
 static char titles[LIST_ROWS][24];
 static u32 page_keys[LIST_ROWS];
 static Preferences prefs;
@@ -60,6 +64,10 @@ typedef char description_workspace_fits[(CHEAT_STORE_WORK_BYTES>=DESCRIPTION_WOR
 static u16 total, cheat_lines, cheat_page;
 static Description description;
 static u8 screen, page_loaded, art_loaded, pending_detail, settle_frames;
+#ifdef SHOW_GALLERY
+static u8 gallery_kind;
+static u16 gallery_origin;
+#endif
 static u8 picture_kind, current_ready;
 static u8 browse_title_offset, browse_title_wait;
 static u8 previous_view, previous_theme, save_error, error_code;
@@ -145,7 +153,7 @@ static const char card_restart_footer[] = "Restart console to continue";
 static const char device_key_mismatch[] = "STATUS KEY MISMATCH";
 static const char device_protocol_mismatch[] = "PROTOCOL MISMATCH";
 static const char device_id_mismatch[] = "DEVICE ID MISMATCH";
-static const char device_heading[] = "TEOPCE 0.9.15 / DEVICE STATUS";
+static const char device_heading[] = "TEOPCE 0.9.16 / DEVICE STATUS";
 static const char device_error_label[] = "Error code:";
 static const char device_got_label[] = "GOT:";
 static const char device_expect[] = "EXPECT: 5A 02 20 --";
@@ -153,7 +161,7 @@ static const char device_last_byte[] = "LAST BYTE = COMMAND STATUS";
 static const char device_no_library[] = "No library files were opened.";
 static const char device_retry[] = "I Retry";
 static const char device_reset[] = "Reset to return to the stock menu";
-static const char return_heading[] = "TEOPCE 0.9.15 / RETURN TO EVERDRIVE";
+static const char return_heading[] = "TEOPCE 0.9.16 / RETURN TO EVERDRIVE";
 static const char return_question[] = "Return to the EverDrive menu?";
 static const char return_note[] = "Choose games in the EverDrive menu.";
 static const char return_footer[] = "I Return  II Cancel";
@@ -280,7 +288,7 @@ static void stop_for_card_fault(void) {
 }
 static void error_screen(const char *message, u8 code) {
     stop_for_card_fault();
-    gCleanScreen(); heading("TEOPCE 0.9.15 / CARD ERROR");
+    gCleanScreen(); heading("TEOPCE 0.9.16 / CARD ERROR");
     gSetPal(PAL_ER); say(2, 6, message, 35);
     gSetPal(PAL_01); say(2, 9, "Error code:", 20);
     gSetXY(15, 9); gAppendHex8(code);
@@ -303,18 +311,18 @@ static u8 save_preferences(void) {
 static u8 load_current(void) {
     u8 result;
     if (!cursor.count) { memset(&current, 0, sizeof(current)); current_ready = 0; return 0; }
-    result = catalog_record(matches[cursor.selected], &current);
+    result = catalog_record(matches_at(&matches, cursor.selected), &current);
     if (result) { current_ready = 0; return result; }
     if (pack_key(current.reserved) != page_keys[cursor.selected - cursor.top]) {
         current_ready = 0; return CATALOG_ERR_FORMAT;
     }
     current_ready = 1;
-    saved_codes=cheat_store_saved_status(matches[cursor.selected],&current,text_buffer);
+    saved_codes=cheat_store_saved_status(matches_at(&matches, cursor.selected),&current,text_buffer);
     return 0;
 }
 static u8 refresh_page(void) {
     u8 result;
-    result = catalog_page(matches, cursor.count, cursor.top, page_size(),
+    result = catalog_page(&matches, cursor.count, cursor.top, page_size(),
                           titles, page_keys, &page_loaded);
     art_loaded = 0; current_ready = 0; pending_detail = 1; settle_frames = 0;
     browse_title_offset = 0; browse_title_wait = 50;
@@ -502,7 +510,7 @@ static void draw_side(void) {
     gSetPal(PAL_00); say(27, 17, current.region, 12);
     gSetPal(PAL_01);
     say(27, 19, current.genre, 12);
-    draw_release_year(matches[cursor.selected], 27, 21, 12);
+    draw_release_year(matches_at(&matches, cursor.selected), 27, 21, 12);
     if(saved_codes==CHEAT_SAVED_ON){gSetPal(PAL_00);say(27,16,"CODES SET",12);}
     status_line();
 }
@@ -546,14 +554,14 @@ static u8 apply_filter(void) {
     u16 count = 0, previous_id = 0xffff, previous_position = cursor.selected, i;
     u8 result, found = 0;
     if(screen==SCREEN_FILTER)previous_id=query_anchor;
-    else if (cursor.count) previous_id = matches[cursor.selected];
+    else if (cursor.count) previous_id = matches_at(&matches, cursor.selected);
     else previous_id=query_anchor;
     if(previous_id!=0xffff)query_anchor=previous_id;
-    result = find_filter(&filter, &prefs, &recent, matches, &count,text_buffer);
+    result = find_filter(&filter, &prefs, &recent, &matches, &count,text_buffer);
     if (result) return result;
     cursor.count = count; cursor.selected = 0;
-    for (i = 0; i < count; ++i) {
-        if (matches[i] != previous_id) continue;
+    for (i = 0; i < count && previous_id != 0xffff; ++i) {
+        if (matches_at(&matches, i) != previous_id) continue;
         cursor.selected = i; found = 1; break;
     }
     if (!found && favorites_changed && filter.favorites && count)
@@ -570,15 +578,15 @@ static u8 apply_startup_resume(void) {
     query_anchor = 0xffff;
     if (recent.count && !recent.read_error) {
         filter.recent = 1;
-        result = find_filter(&filter, &prefs, &recent, matches, &candidates, text_buffer);
+        result = find_filter(&filter, &prefs, &recent, &matches, &candidates, text_buffer);
         memset(&filter, 0, sizeof(filter));
         if (result) return result;
-        if (candidates) query_anchor = matches[0];
+        if (candidates) query_anchor = matches_at(&matches, 0);
     }
     return apply_filter();
 }
 static void load_description(void) {
-    description_open(&description,matches[cursor.selected],text_buffer);
+    description_open(&description,matches_at(&matches, cursor.selected),text_buffer);
 }
 static void restore_description(void) {
     description_read(&description,text_buffer);
@@ -638,9 +646,30 @@ static void draw_description(void){
 #endif
 }
 
-static void draw_detail(void) {
+#ifdef __CC65__
+static void call_ui(u8 target, void (*fn)(void)) {
+    u8 previous=sysGetBank();
+    sysSetBank(target);
+    fn();
+    sysSetBank(previous);
+}
+#else
+#define call_ui(target, fn) fn()
+#endif
+#if defined(__CC65__) && defined(SHOW_GALLERY)
+#ifdef PREVIEW
+#define GALLERY_UI_BANK 22
+#pragma code-name(push,"BNK18")
+#pragma rodata-name(push,"BNK18")
+#else
+#define GALLERY_UI_BANK 16
+#pragma code-name(push,"BNK12")
+#pragma rodata-name(push,"BNK12")
+#endif
+#endif
+static void draw_detail_impl(void) {
     u8 loaded;
-    gCleanScreen(); heading("TEOPCE 0.9.15 / GAME DETAILS");
+    gCleanScreen(); heading("TEOPCE 0.9.16 / GAME DETAILS");
     gSetPal(PAL_01); say_wrapped(1, 3, current.title, 38, 3);
     blank_picture(2, 6, "LOADING");
     gSetPal(PAL_00); say(16, 6, "MEDIA", 22);
@@ -649,12 +678,12 @@ static void draw_detail(void) {
     gSetPal(PAL_01); say(16, 10, current.region, 22);
     gSetPal(PAL_00); say(16, 12, "GENRE", 22);
     gSetPal(PAL_01); say(16, 13, current.genre, 22);
-    draw_release_year(matches[cursor.selected], 16, 14, 22);
+    draw_release_year(matches_at(&matches, cursor.selected), 16, 14, 22);
     gSetPal(PAL_ER); say(16, 15, prefs_has(&prefs, pack_key(current.reserved)) ? "* FAVORITE" : "SELECT: GAME MENU", 22);
     if (save_error) say(16, 16, prefs_load_error ? "PREFS READ ONLY" : "SD SAVE FAILED", 22);
-    else {gSetPal(PAL_00);game_cheat_summary(matches[cursor.selected],pack_key(current.reserved),16,16);}
+    else {gSetPal(PAL_00);game_cheat_summary(matches_at(&matches, cursor.selected),pack_key(current.reserved),16,16);}
     gSetPal(PAL_00);say(1,17,notice_frames&&notice?notice:saved_codes==CHEAT_SAVED_ON?saved_on:saved_codes==CHEAT_SAVED_OFF?saved_off:saved_unknown,38);
-    loaded = draw_art(matches[cursor.selected], picture_kind, 0, 2, 6);
+    loaded = draw_art(matches_at(&matches, cursor.selected), picture_kind, 0, 2, 6);
     /* Keep the requested cover mode when the displayed image is a fallback. */
     if (picture_kind == 0 && loaded == 1) cover_missing = 1;
     else if (picture_kind == 0 && loaded == 0) cover_missing = 0;
@@ -662,8 +691,42 @@ static void draw_detail(void) {
     say(2, 16, loaded == 1 ? "GAME SCREEN" : loaded == 0 ?
         (!strcmp(current.region, "English") ? "ORIGINAL ART" : "ARTWORK") : "NO PICTURE", 13);
     restore_description();draw_description();
+#ifdef SHOW_GALLERY
+    footer("I Gallery  II Back  SEL Game menu", "UP/DOWN Text  L/R Game  RUN Play");
+#else
     footer("I Picture  II Back  SELECT Game menu", "UP/DOWN Text  L/R Game  RUN Play");
+#endif
 }
+#ifdef SHOW_GALLERY
+static void draw_gallery_impl(void) {
+    u16 index = matches_at(&matches, cursor.selected);
+    u8 result = 4;
+    gCleanScreen();
+    heading(gallery_kind ? "GAME SCREEN" : "COVER ART");
+    gSetPal(PAL_01);
+    say_wrapped(1, 3, current.title, 38, 3);
+#ifndef PREVIEW
+    result = picture_gallery(index, pack_key(current.reserved), gallery_kind);
+#endif
+    if (result) {
+        result = read_art(index, gallery_kind, 0, 14, 9);
+        if (result) {
+            gSetPal(PAL_ER);
+            say(13, 13, gallery_kind ? "NO SCREENSHOT" : "NO COVER ART", 18);
+        }
+    }
+    footer(gallery_kind ? "I Cover  II Back" : "I Screenshot  II Back", "L/R Game");
+}
+#ifdef __CC65__
+#pragma rodata-name(pop)
+#pragma code-name(pop)
+#endif
+static void draw_detail(void) { call_ui(GALLERY_UI_BANK, draw_detail_impl); }
+static void draw_gallery(void) { call_ui(GALLERY_UI_BANK, draw_gallery_impl); }
+#else
+#define draw_detail draw_detail_impl
+#endif
+
 static void draw_filters(void) {
     library_draw(&library,&filter,&prefs,&recent);
     if(library.mode==LIBRARY_OPTIONS&&save_error){gSetPal(PAL_ER);say(2,22,prefs_load_error?"SD! SETTINGS READ ONLY / RESTART":"SD! SETTINGS NOT SAVED / SESSION ONLY",36);}
@@ -674,7 +737,7 @@ static u8 cycle(u8 value, u8 count, u8 backward) {
 }
 static void open_filters(void) {
     previous_filter = filter; previous_view = prefs.view; previous_theme = prefs.theme;
-    query_anchor=cursor.count?matches[cursor.selected]:0xffff;
+    query_anchor=cursor.count?matches_at(&matches, cursor.selected):0xffff;
     library_open(&library,&filter);screen = SCREEN_FILTER; draw_filters();
 }
 /* Actions rendering shares the file-information bank; all inputs are RAM or
@@ -704,7 +767,7 @@ static const char action_labels[9][32]={
 static void draw_actions_impl(void) {
     u8 row;
     const char *label;
-    gCleanScreen(); heading("TEOPCE 0.9.15 / GAME ACTIONS");
+    gCleanScreen(); heading("TEOPCE 0.9.16 / GAME ACTIONS");
     gSetPal(PAL_01); say_wrapped(1, 3, current.title, 38, 3);
     for (row = 0; row < 5; ++row) {
         label = action_labels[row == 0 ? (native_blocked ? 0 :
@@ -714,7 +777,7 @@ static void draw_actions_impl(void) {
         gSetPal(row == action_row ? PAL_OK : PAL_01);
         gFillRow(' ', 2, 8 + row * 2, 36);
         if(row==action_row){gSetXY(2,8+row*2);gAppendChar('>');}
-        if(row==2)game_cheat_summary(matches[cursor.selected],pack_key(current.reserved),3,12);
+        if(row==2)game_cheat_summary(matches_at(&matches, cursor.selected),pack_key(current.reserved),3,12);
         else say(3, 8 + row * 2, label, 34);
     }
     gSetPal(PAL_00);say(2,19,saved_codes==CHEAT_SAVED_ON?saved_on:saved_codes==CHEAT_SAVED_OFF?saved_off:saved_unknown,36);
@@ -746,7 +809,7 @@ static void draw_start_confirm(void){game_start_draw(&current,0);}
 static void draw_start_loading(void){game_start_draw(&current,1);}
 static void draw_start_error(void) {
     const char *message;
-    gCleanScreen(); heading(native_blocked ? "TEOPCE 0.9.15 / RESTART REQUIRED" : "TEOPCE 0.9.15 / START ERROR");
+    gCleanScreen(); heading(native_blocked ? "TEOPCE 0.9.16 / RESTART REQUIRED" : "TEOPCE 0.9.16 / START ERROR");
     gSetPal(PAL_01); say_wrapped(1, 2, current.title, 38, 3);
     if (native_blocked) {
         gSetPal(PAL_ER); say(1, 8, launch_report.stage==LAUNCH_STAGE_CLOSE ? "SD FILE CLOSE WAS NOT VERIFIED" : "NATIVE RECOVERY WAS NOT VERIFIED", 38);
@@ -816,7 +879,7 @@ static void open_cheats(void) {
     if(current.kind!=1&&current.kind!=2){group_mode=0;draw_cheats();return;}
     group_mode=1;
     gCleanScreen();heading("LOADING CHEAT GROUPS");
-    result=cheat_draft_open(matches[cursor.selected],&current,text_buffer);
+    result=cheat_draft_open(matches_at(&matches, cursor.selected),&current,text_buffer);
     if(result==4){group_mode=0;draw_cheats();}
     else cheat_draft_draw();
 }
@@ -834,9 +897,31 @@ static u8 return_to_browse(void) {
     if (!result) draw_browse();
     return result;
 }
+static u8 browse_adjacent_game(u8 event) {
+    u16 old_top = cursor.top;
+    u8 result;
+    if (!cursor_move(&cursor, event & JOY_L ? -1 : 1, page_size())) return 0;
+    if (cursor.top != old_top) {
+        result = refresh_page();
+        if (result) return result;
+    }
+    result = load_current();
+    if (result) return result;
+#ifdef SHOW_GALLERY
+    if (screen == SCREEN_GALLERY) {
+        draw_gallery();
+        return 0;
+    }
+#endif
+    cover_missing = 0;
+    load_description();
+    draw_detail();
+    record_opened();
+    return 0;
+}
+
 static u8 browser_loop(void) {
     u8 event, slot, x, y, art_status;
-    u16 previous, previous_top;
     short delta;
     for (;;) {
         gVsync();
@@ -882,7 +967,7 @@ static u8 browser_loop(void) {
                     error_code = load_current(); if (error_code) return error_code;
                     draw_side();
                     if (!prefs.view) {
-                        art_status = draw_art(matches[cursor.selected], 0, 0, 27, 5);
+                        art_status = draw_art(matches_at(&matches, cursor.selected), 0, 0, 27, 5);
                         gSetPal(PAL_00); gFillRow(' ', 27, 14, 12);
                         say(27, 14, art_status == 1 ? "GAME SCREEN" : art_status == 0 ? "ARTWORK" : "NO PICTURE", 12);
                     }
@@ -893,7 +978,7 @@ static u8 browser_loop(void) {
                 for (slot = 0; slot < page_loaded; ++slot) {
                     if (art_loaded & (1 << slot)) continue;
                     x = 1 + (slot % GRID_COLS) * 13; y = slot < GRID_COLS ? 5 : 15;
-                    draw_art(matches[cursor.top + slot], 0, slot, x, y);
+                    draw_art(matches_at(&matches, cursor.top + slot), 0, slot, x, y);
                     art_loaded |= (1 << slot);
                     break;
                 }
@@ -918,9 +1003,16 @@ static u8 browser_loop(void) {
                 error_code = return_to_browse(); if (error_code) return error_code;
             }
             else if (event & JOY_B) {
+#ifdef SHOW_GALLERY
+                gallery_origin = cursor.selected;
+                gallery_kind=cover_missing || picture_kind;
+                screen=SCREEN_GALLERY;
+                draw_gallery();
+#else
                 if (cover_missing) announce("NO BOX ART / SHOWING GAME SCREEN");
                 else picture_kind ^= 1;
                 draw_detail();
+#endif
             }
             else if (event & JOY_SEL) {
                 open_actions(SCREEN_DETAIL);
@@ -928,13 +1020,8 @@ static u8 browser_loop(void) {
             else if (event & (JOY_U|JOY_D)) {
                 description_move(&description,(event&JOY_U)!=0,text_buffer);draw_description();
             } else if ((event & (JOY_L | JOY_R)) && cursor.count) {
-                previous = cursor.selected; previous_top = cursor.top;
-                cursor_move(&cursor, event & JOY_L ? -1 : 1, page_size());
-                if (previous != cursor.selected) {
-                    if (previous_top != cursor.top) { error_code = refresh_page(); if (error_code) return error_code; }
-                    error_code = load_current(); if (error_code) return error_code;
-                    cover_missing = 0; load_description(); draw_detail();record_opened();
-                }
+                error_code = browse_adjacent_game(event);
+                if (error_code) return error_code;
             }
         } else if (screen == SCREEN_ACTIONS) {
             if (event & JOY_A) {
@@ -959,6 +1046,25 @@ static u8 browser_loop(void) {
                 else if(cheat_transition_blocked())continue;
                 else { screen = SCREEN_RETURN; draw_return_confirm(); }
             }
+#ifdef SHOW_GALLERY
+        } else if (screen == SCREEN_GALLERY) {
+            if (event & JOY_A) {
+                picture_kind = gallery_kind;
+                screen = SCREEN_DETAIL;
+                if (cursor.selected != gallery_origin) {
+                    cover_missing = 0;
+                    load_description();
+                }
+                draw_detail();
+                if (cursor.selected != gallery_origin) record_opened();
+            } else if (event & JOY_B) {
+                gallery_kind ^= 1;
+                draw_gallery();
+            } else if (event & (JOY_L | JOY_R)) {
+                error_code = browse_adjacent_game(event);
+                if (error_code) return error_code;
+            }
+#endif
         } else if (screen == SCREEN_START) {
             if (event & JOY_A) {
                 if (start_parent == SCREEN_LIST) {
@@ -972,9 +1078,9 @@ static u8 browser_loop(void) {
                 else {
                     memset(&launch_report, 0, sizeof(launch_report));
                     draw_start_loading();
-                    launch_error = cheat_store_prepare_launch(matches[cursor.selected], &current, text_buffer);
+                    launch_error = cheat_store_prepare_launch(matches_at(&matches, cursor.selected), &current, text_buffer);
                     if(launch_error){if(cheat_transition_blocked())continue;decline_start(launch_error);continue;}
-                    launch_error = launch_selected(matches[cursor.selected], &current, &launch_report);
+                    launch_error = launch_selected(matches_at(&matches, cursor.selected), &current, &launch_report);
                     if (!launch_error) launch_error = NATIVE_BRIDGE_ERR_START;
                     if(launch_report.stage==LAUNCH_STAGE_CLOSE)native_blocked=1;
                     if ((launch_report.rollback_flags & NATIVE_BRIDGE_ROLLBACK_ATTEMPTED) &&

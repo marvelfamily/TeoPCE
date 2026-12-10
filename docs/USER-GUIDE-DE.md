@@ -72,7 +72,7 @@ SD root/
 - Verwende `.pce` oder `.cue` zusammen mit **allen** referenzierten Tracks; Dateinamen und Groß-/Kleinschreibung müssen mit der CUE-Datei übereinstimmen.
 - ZIP, 7z, CHD, CCD und M3U werden nicht direkt eingelesen. Entpacke oder konvertiere deine eigenen Medien zuerst.
 - `MODE1/2048` benötigt eine gesondert überprüfte Konvertierung in Rohsektoren. Der Manager meldet dies, ohne das Disc-Image umzuschreiben.
-- Relative Spielpfade müssen aus druckbaren ASCII-Zeichen bestehen und kürzer als 128 Byte sein. Es werden höchstens 1.200 Katalogkandidaten unterstützt.
+- Relative Spielpfade müssen aus druckbaren ASCII-Zeichen bestehen und kürzer als 128 Byte sein. Es werden höchstens 2.048 Katalogkandidaten unterstützt.
 - SuperGrafx-Dateien können erkannt werden, sind auf CoreGrafx jedoch ausgeblendet; ihr Start wird in dieser Version nicht unterstützt.
 - Verschiedene HuCard-Revisionen mit demselben Basisnamen können bei der nativen Speicherung von Spielständen kollidieren; gemeldete Kollisionen erfordern eine gezielte Umbenennung.
 - Versteckte und mit Unterstrich beginnende Ordner sowie `edturbo` und `00TEOPCE` sind von der normalen Spielsuche ausgeschlossen.
@@ -112,7 +112,8 @@ Die Fußzeile zeigt die Steuerung für den aktuellen Bildschirm.
 | Bildschirm | Steuerung |
 | --- | --- |
 | Spieleliste | Steuerkreuz auswählen/blättern; **I** Details; **SELECT** Suche/Filter; **RUN** spielen |
-| Details | **I** Bild; **II** zurück; **SELECT** Spielmenü; **RUN** spielen; hoch/runter Text; links/rechts Spiel |
+| Details | **I** Galerie; **II** zurück; **SELECT** Spielmenü; **RUN** spielen; hoch/runter Text; links/rechts Spiel |
+| Galerie | Links/rechts blättert durch die aktuelle Auswahl. **I** wechselt zwischen Cover und Screenshot. **II** öffnet die Detailansicht des angezeigten Spiels. |
 | Spielmenü | Start, Favorit, Cheats, Dateiinformationen, zurück zu EverDrive |
 | Cheats | **I** umschalten/Anleitung; **SELECT** Optionen; **II** abbrechen; links/rechts Seite; **RUN** speichern und zurück |
 
@@ -135,7 +136,7 @@ Die Fußzeile zeigt die Steuerung für den aktuellen Bildschirm.
 
 Filter werden kombiniert. Wähle beispielsweise **Original releases + HuCard + Action**. Die normale Bibliothek ist A–Z sortiert; Recently opened verwendet die Reihenfolge des Verlaufs. Eine Sortierung nach Jahr oder Publisher gibt es in dieser Version nicht. Filter ändern nur die angezeigte Liste; sie verschieben keine Dateien. **II** in einer gefilterten Bibliothek setzt die Filter zurück.
 
-Der ausgewählte Titel steht über der Liste bzw. dem Raster und wird bei längeren Namen umgebrochen. Die Details zeigen Medium, Region, Genre, Jahr, sofern bekannt, sowie verfügbare Beschreibung und Angaben zu Entwickler und Publisher. **I** wechselt, sofern vorhanden, zwischen Cover und Spiel-Screenshot; hoch/runter scrollt den Text, links/rechts wechselt das Spiel.
+Der ausgewählte Titel steht über der Liste bzw. dem Raster und wird bei längeren Namen umgebrochen. Die Details zeigen Medium, Region, Genre, Jahr, sofern bekannt, sowie verfügbare Beschreibung und Angaben zu Entwickler und Publisher. Mit **I** öffnest du die Galerie. Der Manager erstellt aus den verfügbaren Bildern Ansichten mit 192×144 Pixeln. Ältere Karten können ihre vorhandenen Vorschaubilder anzeigen.
 
 Füge einen Favoriten über **Details → SELECT → Add/Remove favorite** hinzu oder entferne ihn dort. Bis zu 64 Favoriten und acht zuletzt geöffnete Spiele bleiben gespeichert. Der Verlauf erfasst geöffnete Spielkarten, keine gemessene Spielzeit. Beim Neustart wählt TeoPCE den neuesten verfügbaren Verlaufseintrag in der ungefilterten Bibliothek. Ansichts- und Theme-Einstellungen werden ebenfalls gespeichert.
 

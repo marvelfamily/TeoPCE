@@ -1,9 +1,15 @@
 #include "cheat_index.h"
 #include "catalog.h"
 #include "card_io.h"
+#include "cheat_store.h"
 #include <string.h>
 #ifdef PREVIEW
 #include "preview.h"
+#endif
+/* One buffer holds the availability bits and the current batch of SD rows. */
+#define COVERAGE_ROWS ((CHEAT_STORE_WORK_BYTES - COVERAGE_BYTES) / 8)
+#if COVERAGE_ROWS < 2
+#error Cheat coverage workspace must also fit the 16-byte header
 #endif
 #ifdef __CC65__
 #ifdef PREVIEW
@@ -29,7 +35,7 @@ static u8 verify_keys(u16 total,u32 expected,u8 *work){
  size=ed_cmd_file_available();error=size<16?CATALOG_ERR_FORMAT:ed_cmd_file_read(work,16);
  if(!error&&(pack_header(work,size,1,&entries,&signature)||entries!=total||count!=total||signature!=generation))error=CATALOG_ERR_FORMAT;
  while(index<total&&!error){
-  amount=total-index;if(amount>49)amount=49;error=ed_cmd_file_read(work,amount*8);if(error)break;
+  amount=total-index;if(amount>COVERAGE_ROWS)amount=COVERAGE_ROWS;error=ed_cmd_file_read(work,amount*8);if(error)break;
   for(i=0;i<amount;++i)crc=keys_crc(crc,work+i*8+4);index+=amount;
  }
  if(!error&&crc!=expected)error=CATALOG_ERR_FORMAT;
@@ -69,8 +75,8 @@ static u8 read_impl(u16 index,u32 key,CheatCoverage *coverage){
 #endif
  return error;
 }
-static u8 filter_impl(u16 *matches,u16 *count,u8 *work){
- u16 n,total,index=0,i,found=0;u8 error=0;u8 *rows;
+static u8 filter_impl(Matches *matches,u16 *count,u8 *work){
+ u16 n,total,index=0,i;u8 error=0;u8 *rows;
 #ifdef PREVIEW
  u32 generation;u16 available,held;
 #else
@@ -79,7 +85,7 @@ static u8 filter_impl(u16 *matches,u16 *count,u8 *work){
  if(!count)return CATALOG_ERR_INPUT;n=*count;*count=0;
  if(!matches||!work||n>CATALOG_MAX)return CATALOG_ERR_INPUT;
  if(card_io_fault())return CARD_IO_BLOCKED;
- memset(work,0,150);rows=work+150;
+ memset(work,0,COVERAGE_BYTES);rows=work+COVERAGE_BYTES;
 #ifdef PREVIEW
  error=catalog_identity(&total,&generation);if(error)return error;
  if(total>CATALOG_MAX)return CATALOG_ERR_RANGE;
@@ -87,7 +93,7 @@ static u8 filter_impl(u16 *matches,u16 *count,u8 *work){
 #else
  error=open_index(rows,&total);if(error)return error;
  while(index<total&&!error){
-  amount=total-index;if(amount>49)amount=49;error=ed_cmd_file_read(rows,amount*8);if(error)break;
+  amount=total-index;if(amount>COVERAGE_ROWS)amount=COVERAGE_ROWS;error=ed_cmd_file_read(rows,amount*8);if(error)break;
   for(i=0;i<amount;++i){u16 available=word(rows+i*8+4),held=word(rows+i*8+6);
    if(available>1024||held>1024-available){error=CATALOG_ERR_FORMAT;break;}
    key_crc=keys_crc(key_crc,rows+i*8);
@@ -98,9 +104,10 @@ static u8 filter_impl(u16 *matches,u16 *count,u8 *work){
  if(!error)error=verify_keys(total,key_crc,rows);
 #endif
  if(error)return error;
- for(i=0;i<n;++i)if(matches[i]>=total)return CATALOG_ERR_RANGE;
- for(i=0;i<n;++i)if(work[matches[i]>>3]&(1<<(matches[i]&7)))matches[found++]=matches[i];
- *count=found;return 0;
+ if(n>total || (matches->by_recent && n>RECENT_MAX))return CATALOG_ERR_RANGE;
+ /* Do not index the coverage bitmap before validating the selected raw IDs. */
+ for(i=0;i<n;++i)if(matches_at(matches,i)>=total)return CATALOG_ERR_RANGE;
+ *count=matches_keep(matches,n,work);return 0;
 }
 #ifdef __CC65__
 #pragma rodata-name(pop)
@@ -113,7 +120,7 @@ u8 cheat_index_read(u16 index,u32 key,CheatCoverage *coverage){
  return read_impl(index,key,coverage);
 #endif
 }
-u8 cheat_index_filter(u16 *matches,u16 *count,u8 *work){
+u8 cheat_index_filter(Matches *matches,u16 *count,u8 *work){
 #ifdef __CC65__
  u8 bank=sysGetBank(),result;sysSetBank(COVERAGE_BANK);result=filter_impl(matches,count,work);sysSetBank(bank);return result;
 #else

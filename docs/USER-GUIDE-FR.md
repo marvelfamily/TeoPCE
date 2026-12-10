@@ -72,7 +72,7 @@ SD root/
 - Utilisez `.pce` ou `.cue` accompagné de **toutes** les pistes référencées ; noms des fichiers et casse doivent correspondre au CUE.
 - ZIP, 7z, CHD, CCD et M3U ne sont pas acceptés directement. Extrayez ou convertissez d’abord vos propres médias.
 - `MODE1/2048` nécessite une conversion en secteurs bruts vérifiée séparément. Le gestionnaire le signale sans réécrire l’image disque.
-- Les chemins relatifs des jeux doivent utiliser des caractères ASCII imprimables et compter moins de 128 octets. Au maximum 1 200 candidats au catalogue sont pris en charge.
+- Les chemins relatifs des jeux doivent utiliser des caractères ASCII imprimables et compter moins de 128 octets. Au maximum 2 048 candidats au catalogue sont pris en charge.
 - Les fichiers SuperGrafx peuvent être reconnus, mais sont masqués sur CoreGrafx ; leur lancement n’est pas pris en charge dans cette version.
 - Différentes révisions HuCard ayant le même nom de base peuvent entrer en collision dans le stockage natif des sauvegardes ; les collisions signalées nécessitent un renommage réfléchi.
 - Les dossiers cachés ou commençant par un trait de soulignement, ainsi que `edturbo` et `00TEOPCE`, sont exclus de l’analyse normale des jeux.
@@ -112,7 +112,8 @@ Le bas de l’écran affiche les commandes disponibles pour l’écran actuel.
 | Écran | Commandes |
 | --- | --- |
 | Liste des jeux | Croix directionnelle : sélectionner/changer de page ; **I** détails ; **SELECT** recherche/filtres ; **RUN** jouer |
-| Détails | **I** image ; **II** retour ; **SELECT** menu du jeu ; **RUN** jouer ; haut/bas texte ; gauche/droite jeu |
+| Détails | **I** galerie ; **II** retour ; **SELECT** menu du jeu ; **RUN** jouer ; haut/bas texte ; gauche/droite jeu |
+| Galerie | Gauche/droite parcourt les jeux de la sélection. **I** alterne entre jaquette et capture. **II** ouvre la fiche du jeu affiché. |
 | Menu du jeu | Démarrer, favori, cheats, informations de fichier, retour à EverDrive |
 | Cheats | **I** activer/désactiver ou instructions ; **SELECT** options ; **II** annuler ; gauche/droite page ; **RUN** enregistrer et revenir |
 
@@ -135,7 +136,7 @@ Dans la bibliothèque, appuyez sur **SELECT** pour ouvrir **FIND AND FILTERS**. 
 
 Les filtres se combinent. Choisissez par exemple **Original releases + HuCard + Action**. La bibliothèque ordinaire est classée de A à Z ; Recently opened suit l’ordre de l’historique. Cette version ne propose pas de tri par année ou éditeur. Les filtres ne modifient que la liste affichée ; ils ne déplacent aucun fichier. Dans une bibliothèque filtrée, **II** efface les filtres.
 
-Le titre sélectionné apparaît au-dessus de la liste ou de la grille, avec retour à la ligne pour les noms longs. Les détails indiquent le support, la région, le genre, l’année si elle est connue, ainsi que la description et les informations disponibles sur le développeur et l’éditeur. **I** bascule entre jaquette et capture du jeu lorsqu’elles sont disponibles ; haut/bas fait défiler le texte et gauche/droite change de jeu.
+Le titre sélectionné apparaît au-dessus de la liste ou de la grille, avec retour à la ligne pour les noms longs. Les détails indiquent le support, la région, le genre, l’année si elle est connue, ainsi que la description et les informations disponibles sur le développeur et l’éditeur. Appuyez sur **I** pour ouvrir la galerie. Le gestionnaire prépare des images de 192×144 pixels à partir des illustrations disponibles. Les anciennes cartes peuvent afficher leurs vignettes existantes.
 
 Ajoutez ou retirez un favori via **Details → SELECT → Add/Remove favorite**. Jusqu’à 64 favoris et huit jeux récemment ouverts sont conservés. L’historique enregistre les fiches de jeux ouvertes, pas une durée de jeu mesurée. Au redémarrage, TeoPCE sélectionne l’entrée disponible la plus récente de l’historique dans la bibliothèque non filtrée. Les préférences de vue et de thème sont également enregistrées.
 

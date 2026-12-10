@@ -24,12 +24,13 @@ import build_cheat_index as coverage
 import build_cheat_groups as cheats
 import descriptions
 import library_media as media
+import convert_art
 import library_cheats
 from library_sources import Metadata, get_art, placeholder_art
 
 ROOT = Path(__file__).resolve().parents[1]
-ROM_VERSION = "0.9.15"
-ROM_SHA256 = "241629e74972eaad845a07d4629d2db18157084c48c7e16171303b563c147b04"
+ROM_VERSION = "0.9.16"
+ROM_SHA256 = "5d06592a49df950a438cd3749858553996b154c4b3e8862aa35e670ad65e94fa"
 DATA_NAMES = {"catalog2.bin", "index.bin", "launch.bin", "find.bin", "years.bin", "cheats.idx"}
 
 
@@ -44,12 +45,12 @@ def load_json(path):
 
 
 def catalog_at(card):
-    return media.read_file(card / "00TEOPCE/data/catalog2.bin", 16 + 1200 * 256)
+    return media.read_file(card / "00TEOPCE/data/catalog2.bin", 16 + build_index.MAX_ENTRIES * 256)
 
 
 def launch_rows(card, catalog):
     rows, generation = launch.parse_catalog(catalog)
-    raw = media.read_file(card / "00TEOPCE/data/launch.bin", 16 + 1200 * 12)
+    raw = media.read_file(card / "00TEOPCE/data/launch.bin", 16 + build_index.MAX_ENTRIES * 12)
     identities = coverage.groups._launch_rows(raw, rows, generation)
     return rows, identities
 
@@ -104,7 +105,7 @@ class Reference:
             self.categories = {}
             find_path = card / "00TEOPCE/data/find.bin"
             if find_path.is_file():
-                find = media.read_file(find_path, 16 + 1200 * 20)
+                find = media.read_file(find_path, 16 + build_index.MAX_ENTRIES * 20)
                 if len(find) != 16 + len(self.rows) * 20:
                     raise ValueError("Invalid reference search index")
                 if find[4] == 2:
@@ -116,7 +117,7 @@ class Reference:
             self.years = [0] * len(self.rows)
             path = card / "00TEOPCE/data/years.bin"
             if path.is_file():
-                self.years = years.parse_year_pack(media.read_file(path, 16 + 1200 * 8), catalog)
+                self.years = years.parse_year_pack(media.read_file(path, 16 + build_index.MAX_ENTRIES * 8), catalog)
 
     def match(self, game):
         fp = game["fingerprint"]
@@ -135,6 +136,13 @@ class Reference:
         if len(same_path) == 1:
             return same_path[0]
         return matches[0] if len(matches) == 1 else None
+
+    def gallery(self, old, code, key, thumbnail):
+        path = self.card / "00TEOPCE/data/gallery" / ("%06d-%s.bin" % (old["index"], code))
+        if path.is_file():
+            data = media.read_file(path, convert_art.GALLERY_BYTES)
+            return convert_art.rekey_gallery(data, old["key"], key)
+        return convert_art.enlarge_thumbnail(thumbnail, key)
 
     def package(self, row, key, game):
         if row is None:
@@ -211,21 +219,21 @@ def copy_tree_checked(source, destination):
 
 def verify_result(card):
     data = card / "00TEOPCE/data"
-    catalog = media.read_file(data / "catalog2.bin", 16 + 1200 * 256)
+    catalog = media.read_file(data / "catalog2.bin", 16 + build_index.MAX_ENTRIES * 256)
     rows, generation = launch.parse_catalog(catalog)
     packed, index = build_index.build_pack(struct.pack("<4sHH", b"TPCE", 1, len(rows)) + catalog[16:])
-    if packed != catalog or media.read_file(data / "index.bin", 16 + 1200 * 8) != index:
+    if packed != catalog or media.read_file(data / "index.bin", 16 + build_index.MAX_ENTRIES * 8) != index:
         raise ValueError("Catalog/index verification failed")
-    launch_raw = media.read_file(data / "launch.bin", 16 + 1200 * 12)
+    launch_raw = media.read_file(data / "launch.bin", 16 + build_index.MAX_ENTRIES * 12)
     identities = coverage.groups._launch_rows(launch_raw, rows, generation)
-    year_values = years.parse_year_pack(media.read_file(data / "years.bin", 16 + 1200 * 8), catalog)
-    cheat_raw = media.read_file(data / "cheats.idx", 16 + 1200 * 8)
+    year_values = years.parse_year_pack(media.read_file(data / "years.bin", 16 + build_index.MAX_ENTRIES * 8), catalog)
+    cheat_raw = media.read_file(data / "cheats.idx", 16 + build_index.MAX_ENTRIES * 8)
     coverage.parse_index(cheat_raw, catalog)
     packages = {p.name: media.read_file(p, cheats.MAX_FILE) for p in (card / "00TEOPCE/cheats").glob("*.tcg")
                 if not p.name.startswith("._")}
     if coverage.build_index(catalog, launch_raw, packages) != cheat_raw:
         raise ValueError("Cheat coverage verification failed")
-    find = media.read_file(data / "find.bin", 16 + 1200 * 20)
+    find = media.read_file(data / "find.bin", 16 + build_index.MAX_ENTRIES * 20)
     categories = {r["path"]: find[16 + r["index"] * 20] >> 2 for r in rows}
     if build_find_index.build_find(catalog, category_by_path=categories) != find:
         raise ValueError("Search index verification failed")
@@ -253,7 +261,7 @@ def prepare(args, progress=None):
     if any(cache == p or p in cache.parents for p in protected):
         raise ValueError("Cache must be outside source, previous, reference and output directories")
     source_rom = args.rom or ROOT / "resources/TeoPCE.pce"
-    rom = media.read_file(source_rom, 131072)
+    rom = media.read_file(source_rom, 262144)
     if hashlib.sha256(rom).hexdigest() != ROM_SHA256:
         raise ValueError(f"Use the verified TeoPCE {ROM_VERSION} ROM")
     overrides = {}
@@ -384,7 +392,7 @@ def prepare(args, progress=None):
                 (data / "desc").mkdir(exist_ok=True)
                 (data / "desc" / ("%06d.txt" % row["index"])).write_bytes(desc if desc is not None else description(meta, row))
                 for code in ["c", "s"]:
-                    compiled = None
+                    compiled = gallery = None
                     if old and not meta.get("cover" if code == "c" else "screen"):
                         path = reference.card / "00TEOPCE/data/art" / ("%06d-%s.bin" % (old["index"], code))
                         if path.is_file():
@@ -396,12 +404,17 @@ def prepare(args, progress=None):
                                 provenance = {k: v for k, v in prior_art.items() if k not in ("index", "image")}
                             if provenance["source"] == "owned exact-content reference" and compiled == placeholder_art(len(compiled) == 3488):
                                 provenance = {"source": "placeholder", "converted_sha256": digest}
+                            if provenance["source"] != "placeholder":
+                                gallery = reference.gallery(old, code, row["key"], compiled)
                             progress("Using artwork from your card · " + row["title"])
                     if compiled is None:
-                        compiled, provenance = get_art(meta, game, code, metadata_root, cache, args.offline, progress=progress)
+                        compiled, gallery, provenance = get_art(meta, game, code, metadata_root, cache, args.offline, row["key"], progress=progress)
                     validate_art(compiled)
                     (data / "art").mkdir(exist_ok=True)
                     (data / "art" / ("%06d-%s.bin" % (row["index"], code))).write_bytes(compiled)
+                    if gallery is not None:
+                        (data / "gallery").mkdir(exist_ok=True)
+                        (data / "gallery" / ("%06d-%s.bin" % (row["index"], code))).write_bytes(gallery)
                     art_ledger.append({"index": row["index"], "image": code, **provenance})
                 package, reason = reference.package(old, row["key"], game)
                 cheat_sources = []

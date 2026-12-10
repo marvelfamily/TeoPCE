@@ -26,7 +26,7 @@ static u8 preview_category(const char *path){
  u8 i,n;for(i=0;i<8;++i){n=(u8)strlen(roots[i]);if(!strncmp(path,roots[i],n)&&path[n]=='/')return i<3?1:i-1;}return 0;
 }
 #endif
-static u8 find_impl(const CatalogFilter *f,const Preferences *prefs,const Recent *recent,u16 *matches,u16 *count,u8 *work){
+static u8 find_impl(const CatalogFilter *f,const Preferences *prefs,const Recent *recent,Matches *matches,u16 *count,u8 *work){
  u16 total,index=0,found=0,amount,i,j;u32 generation;u8 error=0,match,rank,ended,c,version=2,category;u8 *row;
 #ifndef PREVIEW
  u8 closed;u32 size;
@@ -36,7 +36,7 @@ static u8 find_impl(const CatalogFilter *f,const Preferences *prefs,const Recent
  if(!f||!prefs||!matches||!work||f->medium>2||f->genre>=GENRE_COUNT||f->region>4||f->favorites>1||f->recent>1||f->cheats>1||f->category>=CATEGORY_COUNT||(f->favorites&&f->recent)||!valid_prefix(f)||(f->letter&&f->letter!='#'&&(f->letter<'A'||f->letter>'Z'))||prefs->count>FAVORITES_MAX||(f->recent&&(!recent||recent->count>RECENT_MAX)))return CATALOG_ERR_INPUT;
  if(!f->prefix[0]&&!f->recent&&!f->category)return catalog_filter(f,prefs,matches,count);
  error=catalog_identity(&total,&generation);if(error)return error;
- if(f->recent)for(i=0;i<RECENT_MAX;++i)matches[i]=0xffff;
+ matches_reset(matches,f->recent);
 #ifndef PREVIEW
  error=ed_cmd_file_open((u8*)TEO_METADATA_ROOT "/find.bin",FA_READ);if(error)return error;
  size=ed_cmd_file_available();error=size!=16UL+(u32)total*20?CATALOG_ERR_FORMAT:ed_cmd_file_read(work,16);
@@ -65,21 +65,21 @@ static u8 find_impl(const CatalogFilter *f,const Preferences *prefs,const Recent
    row[0]&=3;
    match=pack_match(row,f->medium,f->genre,f->letter,f->region);if(match==2){error=CATALOG_ERR_FORMAT;break;}
    if(!match||row[0]==3||(f->category&&category!=f->category)||!prefix_match(f->prefix,row+8)||(f->favorites&&!prefs_has(prefs,pack_key(row+4))))continue;
-   if(f->recent){rank=recent_rank(recent,pack_key(row+4));if(rank!=0xff)matches[rank]=index+i;}
-   else matches[found++]=index+i;
+   if(f->recent){rank=recent_rank(recent,pack_key(row+4));if(rank!=0xff)matches->recent[rank]=index+i;}
+   else {matches_append(matches,index+i);++found;}
   }
   index+=amount;
  }
 #ifndef PREVIEW
  closed=card_io_close(ed_cmd_file_close);if(closed)error=closed;
 #endif
- if(!error){if(f->recent)for(i=0;i<RECENT_MAX;++i)if(matches[i]!=0xffff)matches[found++]=matches[i];*count=found;}
+ if(!error){if(f->recent)for(i=0;i<RECENT_MAX;++i)if(matches->recent[i]!=0xffff)matches->recent[found++]=matches->recent[i];*count=found;}
  return error;
 }
 #ifdef __CC65__
 #pragma code-name(pop)
 #endif
-u8 find_filter(const CatalogFilter *f,const Preferences *prefs,const Recent *recent,u16 *matches,u16 *count,u8 *work){
+u8 find_filter(const CatalogFilter *f,const Preferences *prefs,const Recent *recent,Matches *matches,u16 *count,u8 *work){
 #ifdef __CC65__
  u8 bank=sysGetBank(),result;sysSetBank(FIND_BANK);result=find_impl(f,prefs,recent,matches,count,work);sysSetBank(bank);
  if(!result&&f->cheats)result=cheat_index_filter(matches,count,work);return result;

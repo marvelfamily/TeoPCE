@@ -19,4 +19,8 @@ unsigned char picture_draw(unsigned short index, unsigned char which,
                            unsigned char slot, unsigned char x,
                            unsigned char y);
 
+#ifndef PREVIEW
+unsigned char picture_gallery(unsigned short index, unsigned long key, unsigned char screenshot);
+#endif
+
 #endif

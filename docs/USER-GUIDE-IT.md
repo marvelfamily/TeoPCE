@@ -72,7 +72,7 @@ SD root/
 - Usa `.pce` oppure `.cue` con **tutte** le tracce richiamate; i nomi e le maiuscole devono corrispondere al CUE.
 - ZIP, 7z, CHD, CCD e M3U non sono input diretti. Prima estrai o converti i tuoi supporti.
 - `MODE1/2048` richiede una conversione in settori raw verificata separatamente. Il gestore la segnala senza riscrivere il disco.
-- I percorsi relativi dei giochi devono contenere ASCII stampabile ed essere più corti di 128 byte. Sono supportati al massimo 1.200 candidati per il catalogo.
+- I percorsi relativi dei giochi devono contenere ASCII stampabile ed essere più corti di 128 byte. Sono supportati al massimo 2.048 candidati per il catalogo.
 - I file SuperGrafx possono essere riconosciuti, ma sono nascosti su CoreGrafx; il loro avvio non è supportato in questa release.
 - Revisioni HuCard diverse con lo stesso nome base possono entrare in conflitto nell'archiviazione nativa dei salvataggi; i conflitti segnalati richiedono una ridenominazione consapevole.
 - Le cartelle nascoste o con prefisso underscore, `edturbo` e `00TEOPCE` sono escluse dalla normale scansione dei giochi.
@@ -112,7 +112,8 @@ Il piè di pagina mostra i controlli della schermata corrente.
 | Schermata | Controlli |
 | --- | --- |
 | Elenco giochi | Croce direzionale: selezione/pagina; **I** dettagli; **SELECT** ricerca/filtri; **RUN** gioca |
-| Dettagli | **I** immagine; **II** indietro; **SELECT** menu del gioco; **RUN** gioca; su/giù testo; sinistra/destra gioco |
+| Dettagli | **I** galleria; **II** indietro; **SELECT** menu del gioco; **RUN** gioca; su/giù testo; sinistra/destra gioco |
+| Galleria | Sinistra/destra scorre i giochi della selezione. **I** alterna copertina e schermata di gioco. **II** apre la scheda del gioco visualizzato. |
 | Menu del gioco | Avvio, preferito, trucchi, informazioni sul file, ritorno a EverDrive |
 | Trucchi | **I** attiva/disattiva e istruzioni; **SELECT** opzioni; **II** annulla; sinistra/destra pagina; **RUN** salva e torna |
 
@@ -135,7 +136,7 @@ Premi **SELECT** nella libreria per aprire **FIND AND FILTERS**. Su/giù selezio
 
 I filtri si combinano. Per esempio, scegli **Original releases + HuCard + Action**. La libreria ordinaria è in ordine A–Z; Recently opened segue l'ordine della cronologia. In questa versione non esiste l'ordinamento per anno o editore. I filtri cambiano solo l'elenco visualizzato e non spostano i file. **II** in una libreria filtrata cancella i filtri.
 
-Il titolo selezionato appare sopra l'elenco o la griglia, andando a capo se lungo. I dettagli mostrano supporto, regione, genere, anno quando noto e le informazioni disponibili su descrizione, sviluppatore ed editore. **I** alterna copertina e schermata del gioco, quando disponibili; su/giù scorre il testo e sinistra/destra passa da un gioco all'altro.
+Il titolo selezionato appare sopra l'elenco o la griglia, andando a capo se lungo. I dettagli mostrano supporto, regione, genere, anno quando noto e le informazioni disponibili su descrizione, sviluppatore ed editore. Premi **I** per aprire la galleria. Il gestore genera immagini da 192×144 pixel a partire dalle illustrazioni disponibili. Le vecchie schede possono mostrare le miniature già presenti.
 
 Aggiungi o rimuovi un preferito tramite **Details → SELECT → Add/Remove favorite**. Sono conservati fino a 64 preferiti e otto giochi aperti di recente. La cronologia registra le schede dei giochi aperte, non il tempo di gioco. Al riavvio TeoPCE seleziona la voce disponibile più recente della cronologia nella libreria senza filtri. Vengono salvate anche le preferenze di vista e tema.
 

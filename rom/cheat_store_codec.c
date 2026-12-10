@@ -74,7 +74,7 @@ static u8 basename_valid(const u8*p,u8 n){
 }
 static u8 journal_impl(const u8*p){
  static const char hex[]="0123456789ABCDEF";u32 key;u16 n;u8 i;
- if(!p||memcmp(p,"TCJ1",4)||p[4]!=1||(p[5]&~3)||!zero(p+6,2)||!get32(p+12)||get32(p+12)>0x800000UL||!get32(p+24)||!get16(p+30)||get16(p+30)>1024||get16(p+50)>=1200||!zero(p+52,12)||!zero(p+224,28)||get32(p+252)!=crc_impl(p,252))return 0;
+ if(!p||memcmp(p,"TCJ1",4)||p[4]!=1||(p[5]&~3)||!zero(p+6,2)||!get32(p+12)||get32(p+12)>0x800000UL||!get32(p+24)||!get16(p+30)||get16(p+30)>1024||get16(p+50)>=CATALOG_MAX||!zero(p+52,12)||!zero(p+224,28)||get32(p+252)!=crc_impl(p,252))return 0;
  if((p[5]&1)?(!get16(p+28)||get16(p+28)>1024):(get16(p+28)||get32(p+32)))return 0;
  if(!(p[5]&2)&&get32(p+40))return 0;
  n=get16(p+48);if(!n||n>=160||!zero(p+64+n,160-n))return 0;

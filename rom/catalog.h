@@ -2,6 +2,7 @@
 #define TEOPCE_CATALOG_H
 
 #include "main.h"
+#include "matches.h"
 #include "preferences.h"
 #include "pack.h"
 #include "app_paths.h"
@@ -39,9 +40,9 @@ typedef struct {
 u8 catalog_init(u16 *count);
 u8 catalog_identity(u16 *count, u32 *signature);
 u8 catalog_filter(const CatalogFilter *filter, const Preferences *prefs,
-                  u16 *matches, u16 *matched);
+                  Matches *matches, u16 *matched);
 u8 catalog_record(u16 index, CatalogRecord *record);
-u8 catalog_page(const u16 *matches, u16 matched, u16 start, u8 rows,
+u8 catalog_page(const Matches *matches, u16 matched, u16 start, u8 rows,
                 char titles[12][24], u32 keys[12], u8 *loaded);
 
 #endif

@@ -23,6 +23,8 @@ The companion **Catalog Manager for Mac and Windows** prepares your own collecti
 
 **Current release candidate:** Catalog Manager **0.2.0-rc6** for Mac and Windows, with console ROM **0.9.15**. This update fixes first launches on freshly prepared cards. Black Hole Assault (Japan) reached combat on a CoreGrafx with all cheats off. [Release checks](RELEASE-STATUS.md)
 
+**In development:** The 0.9.16 console build supports 2,048 catalog entries. Open a game card and press **I** to browse its artwork at 192×144. Left/right follows your active filter, **I** switches cover and screenshot, and **II** returns to the displayed game. Catalog Manager prepares the gallery from the images available for your own library.
+
 ## Download and start
 
 | Computer | Download | Notes |

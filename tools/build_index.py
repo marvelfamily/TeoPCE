@@ -16,7 +16,7 @@ SOURCE_HEADER = struct.Struct("<4sHH")
 PACK_HEADER = struct.Struct("<4sHHII")
 RECORD = struct.Struct("<88s128s20s12sB7x")
 INDEX_RECORD = struct.Struct("<BBBBI")
-MAX_ENTRIES = 1200
+MAX_ENTRIES = 2048
 MAX_SOURCE_SIZE = SOURCE_HEADER.size + MAX_ENTRIES * RECORD.size
 
 # Zero belongs to the UI's "All" filter, never to an unknown record genre.

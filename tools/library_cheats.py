@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlsplit
 
 import build_cheat_groups as codec
+from build_index import MAX_ENTRIES
 import library_media as media
 
 MAX_DATABASE = 16 * 1024 * 1024
@@ -21,8 +22,8 @@ class Database:
             codec.require(type(document) is dict and document.get("version") == 1,
                           "Expected cheat library version 1")
             entries = document.get("entries")
-            codec.require(type(entries) is list and len(entries) <= 1200,
-                          "Cheat library needs an entries list of at most 1200 games")
+            codec.require(type(entries) is list and len(entries) <= MAX_ENTRIES,
+                          f"Cheat library needs an entries list of at most {MAX_ENTRIES} games")
             for item in entries:
                 self.add(item)
             provenance = {"file": Path(path).name, "sha256": hashlib.sha256(raw).hexdigest(),
