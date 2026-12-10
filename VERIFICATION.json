@@ -1,31 +1,18 @@
 {
-  "manager_version": "0.2.0-rc6",
-  "rom_version": "0.9.15",
-  "rom_sha256": "241629e74972eaad845a07d4629d2db18157084c48c7e16171303b563c147b04",
+  "manager_version": "0.2.0-rc7",
+  "rom_version": "0.9.16",
+  "rom_sha256": "5d06592a49df950a438cd3749858553996b154c4b3e8862aa35e670ad65e94fa",
   "hardware": {
     "device": "CoreGrafx with Turbo EverDrive Pro",
-    "black_hole_assault_japan": {
-      "rom_version": "0.9.15",
-      "cheats": "off",
-      "outcome": "reached combat",
-      "source": "owner test, 2026-11-18"
-    },
-    "batman_japan": {
-      "rom_version": "0.9.14",
-      "outcome": "launched"
-    }
+    "rom_version": "0.9.16",
+    "rom_sha256": "5d06592a49df950a438cd3749858553996b154c4b3e8862aa35e670ad65e94fa",
+    "owner_confirmed": [
+      "Gallery",
+      "Batman (HuCard) launch",
+      "Black Hole Assault (CD) launch"
+    ],
+    "scope": "Owner confirmation for these specific scenarios; not a test of every game, code or card."
   },
-  "local_public_suite": {
-    "platform": "macOS arm64",
-    "passed": 62,
-    "skipped": 0
-  },
-  "host_card_replay": [
-    "Fresh HuCard-only collection with a different basename",
-    "Fresh CD-only collection with a different directory and CUE basename",
-    "Refresh of an RC4 installation preserving state and game files"
-  ],
-  "host_replay_boundary": "Production C file handling up to ed_app_start with simulated device status and RAM. No console execution in the host replay.",
   "supported_menu_crc32": [
     "3d7d8293",
     "3a8c8ed7"
@@ -46,5 +33,28 @@
   "distribution": {
     "macOS": "Apple Silicon, ad hoc signed",
     "Windows": "x64, unsigned"
+  },
+  "historical_rc6_local_public_suite": {
+    "platform": "macOS arm64",
+    "passed": 62,
+    "skipped": 0
+  },
+  "historical_rc6_host_card_replay": [
+    "Fresh HuCard-only collection with a different basename",
+    "Fresh CD-only collection with a different directory and CUE basename",
+    "Refresh of an RC4 installation preserving state and game files"
+  ],
+  "historical_rc6_host_replay_boundary": "Production C file handling up to ed_app_start with simulated device status and RAM. No console execution in the host replay.",
+  "capacity": {
+    "maximum_entries": 2048,
+    "coverage": "Automated fixture and native reader test; not a 2048-game physical hardware test.",
+    "local_test": "test_catalog_capacity.py passed on macOS; 1 test"
+  },
+  "rc7_manager_checks": {
+    "macos_public_tests": 76,
+    "fat32_mac_disk_image": [
+      "first install, file readback, fsck exit 0",
+      "refresh, file readback, fsck exit 0"
+    ]
   }
 }

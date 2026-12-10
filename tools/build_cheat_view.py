@@ -18,11 +18,12 @@ import textwrap
 import unicodedata
 import zlib
 
+from build_index import MAX_ENTRIES
+
 CATALOG_HEADER = struct.Struct("<4sHHII")
 CATALOG_RECORD = struct.Struct("<88s128s20s12sB7x")
 INLINE_METADATA = struct.Struct("<IBBB")
 VIEW_HEADER = struct.Struct("<4sHH")
-MAX_ENTRIES = 1200
 # Catalog genre IDs are defined by build_index.GENRES; zero is the UI All filter.
 MAX_GENRE_ID = 25
 MAX_LINES = 1024

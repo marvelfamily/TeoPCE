@@ -152,7 +152,7 @@ static u8 filter_valid(const CatalogFilter *filter, const Preferences *prefs) {
 }
 
 u8 catalog_filter(const CatalogFilter *filter, const Preferences *prefs,
-                  u16 *matches, u16 *matched) {
+                  Matches *matches, u16 *matched) {
     u16 index, found;
     u8 error, amount, i, match;
     u8 *row;
@@ -170,6 +170,7 @@ u8 catalog_filter(const CatalogFilter *filter, const Preferences *prefs,
     error = open_header(1, 1, &entries, &signature);
     if (error) return error;
 #endif
+    if (matches) matches_reset(matches, 0);
     index = found = 0;
     error = 0;
     while (index < total) {
@@ -188,7 +189,10 @@ u8 catalog_filter(const CatalogFilter *filter, const Preferences *prefs,
             if (match == 2) { error = CATALOG_ERR_FORMAT; break; }
             /* Hide preserved SGX records without renumbering asset or favorite IDs. */
             if (match && row[0] != 3 && (!filter->favorites || prefs_has(prefs, pack_key(row + 4))))
-                matches[found++] = index + i;
+            {
+                matches_append(matches, index + i);
+                ++found;
+            }
         }
         if (error) break;
         index += amount;
@@ -248,10 +252,10 @@ static void clear_page(char titles[12][24], u32 keys[12]) {
     if (keys) memset(keys, 0, CATALOG_PAGE_ROWS * sizeof(u32));
 }
 
-u8 catalog_page(const u16 *matches, u16 matched, u16 start, u8 rows,
+u8 catalog_page(const Matches *matches, u16 matched, u16 start, u8 rows,
                 char titles[12][24], u32 keys[12], u8 *loaded) {
     CatalogRecord *record = &workspace.record;
-    u16 i;
+    u16 page[CATALOG_PAGE_ROWS];
     u8 amount, done, column, error;
 #ifndef PREVIEW
     u8 close_error;
@@ -265,17 +269,19 @@ u8 catalog_page(const u16 *matches, u16 matched, u16 start, u8 rows,
     if (!initialized || !titles || !keys || (!matches && matched) ||
         !rows || rows > CATALOG_PAGE_ROWS || matched > total || start > matched)
         return CATALOG_ERR_INPUT;
-    for (i = 0; i < matched; ++i)
-        if (matches[i] >= total) return CATALOG_ERR_RANGE;
     if (start == matched) return 0;
     amount = matched - start > rows ? rows : (u8)(matched - start);
+    for (done = 0; done < amount; ++done) {
+        page[done] = matches_at(matches, start + done);
+        if (page[done] >= total) return CATALOG_ERR_RANGE;
+    }
 #ifndef PREVIEW
     error = open_header(0, 1, &entries, &signature);
     if (error) return error;
 #endif
     error = 0;
     for (done = 0; done < amount; ++done) {
-        error = read_record(matches[start + done], record);
+        error = read_record(page[done], record);
         if (error) break;
         record_index(record, expected_index[done]);
         for (column = 0; column < CATALOG_TITLE_WIDTH - 1 && record->title[column]; ++column)
@@ -286,7 +292,7 @@ u8 catalog_page(const u16 *matches, u16 matched, u16 start, u8 rows,
     close_error = card_io_close(ed_cmd_file_close);
     if (!error) error = close_error;
 #endif
-    if (!error) error = verify_index(matches, start, amount);
+    if (!error) error = verify_index(page, 0, amount);
     if (error) clear_page(titles, keys);
     else *loaded = amount;
     return error;

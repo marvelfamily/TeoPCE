@@ -4,13 +4,21 @@
 
 TeoPCE runs on PC Engine / CoreGrafx with Turbo EverDrive Pro. Catalog Manager prepares the artwork, details and matching cheat packs on Mac or Windows. This tour follows both halves: choosing a game on the console, then making the collection your own on the computer.
 
-[Project home](../README.md) · [Download RC6](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc6)
+[Project home](../README.md) · [Download RC7](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc7)
 
 **Setup and reference:** [English](USER-GUIDE.md) · [Deutsch](USER-GUIDE-DE.md) · [Français](USER-GUIDE-FR.md) · [Español](USER-GUIDE-ES.md) · [Italiano](USER-GUIDE-IT.md) · [Українська](USER-GUIDE-UK.md)
 
 **Explore:** [Library](#the-library) · [Finding games](#finding-games) · [Categories](#categories-with-a-purpose) · [Game cards](#the-game-card) · [Favourites and history](#favourites-and-history) · [Themes](#four-console-themes) · [Cheats](#cheats-for-the-selected-game) · [Desktop manager](#the-desktop-manager) · [Installation](#from-preparation-to-play) · [Feature reference](#feature-reference)
 
 Console images are real emulator captures of the 0.9.13 UI preview with a six-game personal sample catalog. Desktop images show the RC4 interface and a separate five-game prepared sample. They illustrate the interface, not proof that a game or code was tested on hardware. Console frames are lossless PNG; desktop captures are published as PNG without resizing. Click to view full resolution. [How these images were made](SCREENSHOTS.md).
+
+## Inside the RC7 gallery
+
+| Cover | Screenshot |
+| --- | --- |
+| [![Batman box art](images/console-gallery-cover.png)](images/console-gallery-cover.png) | [![Batman game screen](images/console-gallery-screen.png)](images/console-gallery-screen.png) |
+
+Both views are rendered at 192×144 in the console menu. Press **I** to switch images. Left and right keep you inside your current selection.
 
 ## The library
 
@@ -94,12 +102,16 @@ These are catalog labels, not an automatic historical or legal judgment. The man
 
 Press **I** from the library to open the selected game. The card brings together media, region, genre, year, favourite status, available cheat information and the text in your catalog. Developer and publisher facts appear with the description when available.
 
-- **I — Picture:** switch between the cover and available game screenshot.
+- **I — Gallery:** open the larger artwork view.
 - **Up/down — Text:** scroll the description; the line counter shows your place.
 - **Left/right — Game:** move to the previous or next game without returning to the list.
 - **SELECT — Game menu:** start, add/remove favourite, open cheats, inspect file information or return to EverDrive.
 - **RUN — Play:** launch the selected game.
 - **II — Back:** return to the collection.
+
+### Browse the gallery
+
+From a game card, press **I** to see available artwork at 192×144. Press left/right to browse games within the current filter, **I** to switch between cover and screenshot, and **II** to return to the card for the game currently displayed. The manager prepares gallery artwork from available images; an older catalog can display its existing thumbnails. The card images above are historical 0.9.13 captures and show the earlier picture control.
 
 If cover art is unavailable but a game screenshot exists, the menu can show that instead. Facts and images depend on the specific release. Descriptions in this console sample were supplied with its catalog; the public manager does **not** download prose descriptions automatically.
 
@@ -230,7 +242,7 @@ After adding games, **Refresh collection → review → Install on card**. Exist
 | Library | List, six-cover grid, wrapped selected title, paging, held-direction scrolling |
 | Discovery | A–Z order, title-prefix keyboard, first-letter and paged genre pickers, combined filters |
 | Classification | Media, genre, region/English patch, six categories, selectable-cheat filter |
-| Game cards | Cover/screenshot toggle, available release facts, scrollable description, adjacent-game navigation |
+| Game cards and gallery | 192×144 artwork, cover/screenshot toggle, filtered gallery browsing, available release facts and scrollable description |
 | Personalisation | 64 favourites, eight recently opened entries, startup selection from history, saved view/theme |
 | Themes | Neon, Ember, Ice, Classic |
 | Game actions | Launch, favourite, cheats, file information, return to EverDrive |
@@ -243,6 +255,6 @@ After adding games, **Refresh collection → review → Install on card**. Exist
 
 **Current limits:** PC Engine/CoreGrafx with Turbo EverDrive Pro only; no supported SuperGrafx launch, other cartridge models, automatic disc repair, year/publisher sorting, playtime tracking or CD in-game overlay. Source files and optional tools are documented in the [development guide](DEVELOPMENT.md).
 
-RC4 remains a public preview. The [verification page](../RELEASE-STATUS.md) separates automated checks, packaged startup checks, owner's hardware results and remaining manual tests. For a report, include versions, exact steps, title/revision, error text and whether the same game starts through Krikzz's menu. Please do not upload games, BIOS or saves.
+RC7 is a public release candidate. The [verification page](../RELEASE-STATUS.md) separates automated checks, packaged startup checks, owner's hardware results and remaining manual tests. For a report, include versions, exact steps, title/revision, error text and whether the same game starts through Krikzz's menu. Please do not upload games, BIOS or saves.
 
-[Download TeoPCE](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc6) · [Read the guide](USER-GUIDE.md) · [Help improve it](../CONTRIBUTING.md)
+[Download TeoPCE](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc7) · [Read the guide](USER-GUIDE.md) · [Help improve it](../CONTRIBUTING.md)

@@ -142,8 +142,8 @@ def scan(root, progress=print, fingerprints=None):
                 candidates.append(relative)
             elif p.suffix.lower() in (".zip", ".7z", ".chd", ".ccd", ".m3u"):
                 skipped.append({"path": relative, "reason": "Extract or convert to PCE / CUE + tracks first"})
-    if len(candidates) > 1200:
-        raise ValueError("The console supports at most 1200 catalog entries")
+    if len(candidates) > build_index.MAX_ENTRIES:
+        raise ValueError(f"The console supports at most {build_index.MAX_ENTRIES} catalog entries")
     games = []
     fingerprints = {} if fingerprints is None else fingerprints
     canonical = set()

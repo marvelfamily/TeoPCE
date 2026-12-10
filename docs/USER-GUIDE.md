@@ -6,7 +6,7 @@
 
 The application interface is currently in English. These are translations of the instructions; button names match the application.
 
-For **Catalog Manager 0.2.0-rc6** and **TeoPCE 0.9.15**. Build your own catalog from your own games: no author's collection, AI subscription or API key is required.
+For **Catalog Manager 0.2.0-rc7** and **TeoPCE 0.9.16**. Build your own catalog from your own games: no author's collection, AI subscription or API key is required.
 
 ![Console library in the cover grid view](images/console-grid.png)
 
@@ -22,9 +22,9 @@ Turn off the console before removing the card. Use a computer card reader; cartr
 
 ## Download and open
 
-Get your platform ZIP from the [RC6 release](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc6) and extract it completely. GitHub's automatic source archive is for development, not a standalone app.
+Get your platform ZIP from the [RC7 release](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc7) and extract it completely. GitHub's automatic source archive is for development, not a standalone app.
 
-Already installed RC4? Back up your card, then replace only `TeoPCE.pce` at the SD root with the [release ROM](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/TeoPCE.pce). Keep `00TEOPCE`, your games and any recovery journal. If `edturbo/gamedata` is missing, create the empty folder. Safely eject and start TeoPCE. Use RC6 when you next prepare your catalog.
+Already installed RC4 or RC6? Back up your card, then replace only `TeoPCE.pce` at the SD root with the [release ROM](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc7/TeoPCE.pce). Keep `00TEOPCE`, your games and any recovery journal. If `edturbo/gamedata` is missing, create the empty folder. Safely eject and start TeoPCE. Use RC7 when you next prepare your catalog.
 
 **Mac:** open `TeoPCE Catalog Manager.app`. This download is for Apple Silicon, ad-hoc signed and not notarized. If first launch is blocked, check the download/checksum, then use Apple's **System Settings → Privacy & Security → Open Anyway** if offered. Do not disable Gatekeeper globally. There is no packaged Intel Mac build.
 
@@ -34,12 +34,12 @@ Packaged apps need no separate Python. To verify a ZIP, compare its full digest 
 
 ```sh
 # macOS Terminal
-shasum -a 256 TeoPCE-Manager-0.2.0-rc6-macOS-arm64.zip
+shasum -a 256 TeoPCE-Manager-0.2.0-rc7-macOS-arm64.zip
 ```
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\TeoPCE-Manager-0.2.0-rc6-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\TeoPCE-Manager-0.2.0-rc7-Windows-x64.zip -Algorithm SHA256
 ```
 
 ## Select and prepare
@@ -72,7 +72,7 @@ SD root/
 - Use `.pce` or `.cue` plus **all** referenced tracks; filenames/case must agree with the CUE.
 - ZIP, 7z, CHD, CCD and M3U are not direct inputs. Extract or convert your own media first.
 - `MODE1/2048` requires a separately verified raw-sector conversion. The manager reports it, without rewriting the disc.
-- Relative game paths must be printable ASCII and shorter than 128 bytes. At most 1,200 catalog candidates are supported.
+- Relative game paths must be printable ASCII and shorter than 128 bytes. At most 2,048 catalog candidates are supported.
 - SuperGrafx files can be recognized, but are hidden on CoreGrafx; launching them is unsupported in this release.
 - Different HuCard revisions sharing a basename can collide in native save storage; reported collisions require deliberate renaming.
 - Hidden/underscore-prefixed folders, `edturbo` and `00TEOPCE` are excluded from normal game scanning.
@@ -112,7 +112,8 @@ The footer shows the controls for the current screen.
 | Screen | Controls |
 | --- | --- |
 | Game list | D-pad select/page; **I** details; **SELECT** find/filters; **RUN** play |
-| Details | **I** picture; **II** back; **SELECT** game menu; **RUN** play; up/down text; left/right game |
+| Details | **I** gallery; **II** back; **SELECT** game menu; **RUN** play; up/down text; left/right game |
+| Gallery | Left/right browses games within the active filters. **I** switches between cover and screenshot. **II** opens the card for the game on screen. |
 | Game menu | Start, favourite, cheats, file information, return to EverDrive |
 | Cheats | **I** toggle/instructions; **SELECT** options; **II** cancel; left/right page; **RUN** save and return |
 
@@ -135,7 +136,9 @@ Use **SELECT** from the library to open **FIND AND FILTERS**. Up/down selects an
 
 Filters combine. For example, choose **Original releases + HuCard + Action**. The ordinary library is ordered A–Z; Recently opened uses history order. There is no year or publisher sort in this version. Filters only change the displayed list; they do not move files. **II** in a filtered library clears the filters.
 
-The selected title is shown above the list/grid, with wrapping for longer names. Details show media, region, genre, year when known, and the available description/developer/publisher information. **I** switches between cover and game screenshot where available; up/down scrolls text and left/right moves between games.
+The selected title is shown above the list/grid, with wrapping for longer names. Details show media, region, genre, year when known, and the available description/developer/publisher information. Press **I** to open the gallery. The manager prepares 192×144 images from available artwork. Older cards can display their existing thumbnails. A normal refresh reuses existing card artwork; older thumbnails may be enlarged, so they do not gain detail.
+
+To rebuild gallery images from available original art, use a **separate card or working copy**: back up the original card, copy your games and `edturbo` to the new card, and leave `00TEOPCE` and `TeoPCE.pce` off it. In RC7 select that card, prepare with online artwork enabled, review and install, then safely eject it. The original card stays intact. The fresh catalog does not carry over TeoPCE settings, favorites, cheat selections or card-only edits; reapply them as needed. Game saves in `edturbo` are included in the copy. Artwork availability varies. Alternatively, use **Edit → Choose cover… → Save edits → Refresh collection**, review and install to replace individual covers on your existing card; keep the chosen files available. This cover control does not replace screenshots.
 
 Add or remove a favorite through **Details → SELECT → Add/Remove favorite**. Up to 64 favorites and eight recently opened games are retained. History records opened game cards, not measured playtime. On restart, TeoPCE selects the latest available history entry in the unfiltered library. View and theme preferences are saved too.
 
@@ -207,4 +210,4 @@ To restore: close the manager, copy the current `TeoPCE.pce` and `00TEOPCE` else
 
 Use the [issue form](https://github.com/marvelfamily/TeoPCE/issues/new/choose) with versions, steps, error text and native-launch comparison. Redact personal absolute paths. Do not attach games, BIOS, saves or card dumps.
 
-RC6's remaining manual/platform/hardware checks are in [RELEASE-STATUS.md](../RELEASE-STATUS.md). Attribution and redistribution terms are in [THIRD-PARTY.md](../THIRD-PARTY.md); prepared cards retain metadata/cheat attribution under `00TEOPCE/data`.
+RC7's remaining manual/platform/hardware checks are in [RELEASE-STATUS.md](../RELEASE-STATUS.md). Attribution and redistribution terms are in [THIRD-PARTY.md](../THIRD-PARTY.md); prepared cards retain metadata/cheat attribution under `00TEOPCE/data`.

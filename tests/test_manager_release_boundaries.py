@@ -74,6 +74,29 @@ class ReleaseBoundaryTests(unittest.TestCase):
         new = second.output / "card/00TEOPCE/data/desc/000000.txt"
         self.assertEqual(old.read_bytes(), new.read_bytes())
 
+    def test_reference_gallery_stays_with_game_after_reindexing(self):
+        image = self.base / "cover.png"
+        Image.new("RGB", (192, 144), "green").save(image)
+        metadata = self.base / "metadata.json"
+        metadata.write_text(json.dumps({"version": 1, "games": {"Alpha.pce": {"cover": "cover.png"}}}))
+        first = self.args("first", metadata=metadata)
+        builder.prepare(first)
+        data = first.output / "card/00TEOPCE/data"
+        old = (data / "gallery/000000-c.bin").read_bytes()
+        self.assertEqual(len(old), 13958)
+        self.assertFalse((data / "gallery/000000-s.bin").exists())
+        (self.library / "Aardvark.pce").write_bytes(b"another game")
+        second = self.args("second", reference=first.output / "card")
+        builder.prepare(second)
+        new = second.output / "card/00TEOPCE/data"
+        rows, _, _ = builder.verify_result(second.output / "card")
+        row = next(r for r in rows if r["path"] == "Alpha.pce")
+        self.assertEqual(row["index"], 1)
+        gallery = (new / "gallery/000001-c.bin").read_bytes()
+        self.assertEqual(int.from_bytes(gallery[12:16], "little"), row["key"])
+        self.assertEqual(gallery[16:], old[16:])
+        self.assertFalse((new / "gallery/000000-c.bin").exists())
+
     def test_cache_cannot_write_into_previous_card(self):
         first = self.args("first")
         builder.prepare(first)

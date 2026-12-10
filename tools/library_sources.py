@@ -198,6 +198,7 @@ def category(path):
     return 1
 
 
+@lru_cache(maxsize=1)
 def placeholder():
     image = Image.new("RGB", (96, 72), (22, 29, 38))
     draw = ImageDraw.Draw(image)
@@ -215,7 +216,7 @@ def placeholder_art(legacy=False):
     return convert(BytesIO(placeholder()))
 
 
-def get_art(metadata, game, code, metadata_root, cache, offline, progress=None):
+def get_art(metadata, game, code, metadata_root, cache, offline, key, progress=None):
     progress = progress or (lambda message: None)
     label = ("Cover" if code == "c" else "Screenshot") + " · " + metadata["title"]
     field = "cover" if code == "c" else "screen"
@@ -236,12 +237,16 @@ def get_art(metadata, game, code, metadata_root, cache, offline, progress=None):
         raw = placeholder()
         provenance = {"source": "placeholder"}
     try:
-        compiled = convert_art.convert_two_palette(BytesIO(raw))
+        compiled = (placeholder_art() if provenance["source"] == "placeholder"
+                    else convert_art.convert_two_palette(BytesIO(raw)))
+        gallery = (None if provenance["source"] == "placeholder"
+                   else convert_art.convert_gallery(BytesIO(raw), key))
     except (OSError, ValueError, Image.DecompressionBombError):
         if metadata.get(field):
             raise ValueError("Invalid user image: " + metadata[field])
         raw = placeholder()
         provenance = {"source": "placeholder", "reason": "invalid downloaded image"}
-        compiled = convert_art.convert_two_palette(BytesIO(raw))
-    return compiled, {**provenance, "source_sha256": hashlib.sha256(raw).hexdigest(),
+        compiled = placeholder_art()
+        gallery = None
+    return compiled, gallery, {**provenance, "source_sha256": hashlib.sha256(raw).hexdigest(),
                       "converted_sha256": hashlib.sha256(compiled).hexdigest()}

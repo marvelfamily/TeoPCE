@@ -1,5 +1,12 @@
 # Changelog
 
+## Catalog Manager 0.2.0-rc7 · TeoPCE 0.9.16
+
+- Open a larger 192×144 artwork gallery from a game card. Browse left/right within the active filter, switch cover and screenshot with I, and return to the displayed game card with II. The manager prepares gallery images from available artwork; older catalogs can display their existing thumbnails.
+- Increase catalog capacity to 2,048 entries. Automated coverage exercises a full 2,048-entry catalog and native readers.
+- The owner confirmed the gallery and launches of Batman (HuCard) and Black Hole Assault (CD) on CoreGrafx with Turbo EverDrive Pro using the public ROM. See [release checks](RELEASE-STATUS.md) for the scope and limits.
+- On macOS FAT32 cards, the installer now keeps temporary and final directories at the card root during a first install, update or rollback. This preserves the FAT parent-directory entry.
+
 ## Catalog Manager 0.2.0-rc6 · TeoPCE 0.9.15
 
 - Start HuCards and CDs on fresh cards without a previous save or per-game cheat folder. A valid pending CD transaction from RC4 can recover on the console.

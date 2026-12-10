@@ -53,7 +53,7 @@ def main():
         path = output / "TeoPCE Catalog Manager.app/Contents/Info.plist"
         with path.open("rb") as stream:
             document = plistlib.load(stream)
-        document.update(CFBundleShortVersionString="0.2.0", CFBundleVersion="7")
+        document.update(CFBundleShortVersionString="0.2.0", CFBundleVersion="8")
         with path.open("wb") as stream:
             plistlib.dump(document, stream)
         subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(path.parents[1])], check=True)

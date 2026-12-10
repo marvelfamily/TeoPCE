@@ -36,7 +36,6 @@ XML_NAMES = (
 )
 HEADER = struct.Struct("<4sBBHII")
 RECORD = struct.Struct("<IHH")
-MAX_CATALOG_RECORDS = 1200
 MAX_DESCRIPTION_BYTES = 8192
 MAX_SOURCE_BYTES = 16 * 1024 * 1024
 MAX_XML_BYTES = 8 * 1024 * 1024
@@ -46,6 +45,7 @@ REGIONS = frozenset(("japan", "usa", "europe", "world"))
 
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
+from build_index import MAX_ENTRIES as MAX_CATALOG_RECORDS
 import descriptions as description_tools  # noqa: E402
 
 

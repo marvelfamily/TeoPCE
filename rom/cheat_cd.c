@@ -88,7 +88,7 @@ static u8 next(const CatalogRecord*r,const NativeBridgeTarget*t,u16 index,u32*si
  return ram_carrier(A,(u16)n,work[6],bits);
 }
 static u8 identity_valid(void){CatalogRecord*r=(CatalogRecord*)work;NativeBridgeTarget t,expected;NativeBridgeReport report;char native[160];u8 e;u16 n=word(work+40),index;u32 key,checksum;
- if(memcmp(work,"TCD1",4)||work[4]!=1||work[5]>1||!zero(work+6,2)||word(work+8)>=1200||!zero(work+10,2)||!pack_key(work+16)||pack_key(work+16)>0x800000UL||!pack_key(work+32)||pack_key(work+32)>1024||pack_key(work+24)>0x1000000UL||(!work[5]&&(pack_key(work+24)||pack_key(work+28)))||!zero(work+42,22)||!n||n>=160||!zero(work+64+n,(u8)(160-n))||!zero(work+224,28)||pack_key(work+252)!=cs_crc32(work,252))return CHEAT_STORE_ERR_DATA;
+ if(memcmp(work,"TCD1",4)||work[4]!=1||work[5]>1||!zero(work+6,2)||word(work+8)>=CATALOG_MAX||!zero(work+10,2)||!pack_key(work+16)||pack_key(work+16)>0x800000UL||!pack_key(work+32)||pack_key(work+32)>1024||pack_key(work+24)>0x1000000UL||(!work[5]&&(pack_key(work+24)||pack_key(work+28)))||!zero(work+42,22)||!n||n>=160||!zero(work+64+n,(u8)(160-n))||!zero(work+224,28)||pack_key(work+252)!=cs_crc32(work,252))return CHEAT_STORE_ERR_DATA;
  index=word(work+8);key=pack_key(work+12);expected.size=pack_key(work+16);expected.crc32=pack_key(work+20);checksum=pack_key(work+252);strcpy(native,NATIVE);
  /* Reuse the shared workspace: cc65 local frames are limited to 255 bytes. */
  e=catalog_record(index,r);if(e)return e;if(r->kind!=2||pack_key(r->reserved)!=key||!cs_stock_path(r->path,A)||strcmp(A,native))return CHEAT_STORE_ERR_DATA;
@@ -111,7 +111,7 @@ static u8 recover(void){u8 e,p,state;u32 n,crc;
  return clear();
 }
 static u8 prepare(u16 index,const CatalogRecord*r){NativeBridgeTarget t;NativeBridgeReport report;u8 e,p;u32 n,crc,nn,nc;u16 cut;
- e=usable();if(e)return e;if(*status&CHEAT_STORE_PENDING)return CHEAT_STORE_ERR_PENDING;if(!r||r->kind!=2||index>=1200)return CHEAT_STORE_ERR_INPUT;
+ e=usable();if(e)return e;if(*status&CHEAT_STORE_PENDING)return CHEAT_STORE_ERR_PENDING;if(!r||r->kind!=2||index>=CATALOG_MAX)return CHEAT_STORE_ERR_INPUT;
  e=recover();if(e)return e;e=launch_metadata(index,r,&t,&report);if(e){if(report.stage==LAUNCH_STAGE_CLOSE)*status|=CHEAT_STORE_UNCERTAIN;return e;}e=cue_guard(r,&t);if(e)return e;e=next(r,&t,index,&nn,&nc);if(e)return e;
  memset(work,0,256);if(!cs_stock_path(r->path,NATIVE))return CHEAT_STORE_ERR_INPUT;e=cs_io_stock_meta(NATIVE,&n,&p);if(e)return e;
  if(!p&&!A[0])return 0; /* Already off: no journal and no carrier needed. */

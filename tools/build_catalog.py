@@ -8,6 +8,8 @@ import struct
 import sys
 import tempfile
 
+from build_index import MAX_ENTRIES
+
 HEADER = struct.Struct("<4sHH")
 RECORD = struct.Struct("<88s128s20s12sB7x")
 
@@ -40,7 +42,7 @@ def field(value, width, name):
 
 
 def make_records(entries, genres):
-    if len(entries) > 1200:
+    if len(entries) > MAX_ENTRIES:
         raise ValueError("too many entries")
     encoded = []
     seen_paths = set()

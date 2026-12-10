@@ -1,6 +1,6 @@
 #ifndef TEOPCE_PACK_H
 #define TEOPCE_PACK_H
-#define CATALOG_MAX 1200
+#define CATALOG_MAX 2048
 #define GENRE_COUNT 26
 unsigned char pack_header(const unsigned char *data, unsigned long size,
                          unsigned char index, unsigned short *count, unsigned long *signature);

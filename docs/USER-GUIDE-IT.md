@@ -6,7 +6,7 @@
 
 L'interfaccia dell'applicazione è attualmente in inglese. Queste istruzioni sono tradotte; i nomi dei pulsanti corrispondono a quelli dell'applicazione.
 
-Per **Catalog Manager 0.2.0-rc6** e **TeoPCE 0.9.15**. Crea il tuo catalogo con i tuoi giochi: non servono la collezione dell'autore, un abbonamento IA o una chiave API.
+Per **Catalog Manager 0.2.0-rc7** e **TeoPCE 0.9.16**. Crea il tuo catalogo con i tuoi giochi: non servono la collezione dell'autore, un abbonamento IA o una chiave API.
 
 ![Griglia delle copertine della libreria sulla console](images/console-grid.png)
 
@@ -22,9 +22,9 @@ Spegni la console prima di rimuovere la scheda. Usa un lettore di schede per com
 
 ## Scaricare e aprire
 
-Scarica lo ZIP per la tua piattaforma dalla [release RC6](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc6) ed estrailo completamente. L'archivio dei sorgenti generato automaticamente da GitHub è destinato allo sviluppo e non è un'applicazione autonoma.
+Scarica lo ZIP per la tua piattaforma dalla [release RC7](https://github.com/marvelfamily/TeoPCE/releases/tag/v0.2.0-rc7) ed estrailo completamente. L'archivio dei sorgenti generato automaticamente da GitHub è destinato allo sviluppo e non è un'applicazione autonoma.
 
-Se hai già installato RC4, fai una copia di sicurezza della scheda e sostituisci il file `TeoPCE.pce` nella directory principale con [la nuova versione](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc6/TeoPCE.pce). Conserva `00TEOPCE`, i giochi e ogni eventuale registro di ripristino. Se manca la cartella `edturbo/gamedata`, creala e lasciala vuota. Espelli la scheda in modo sicuro e avvia TeoPCE. Per il prossimo aggiornamento del catalogo usa il gestore RC6.
+Se hai già installato RC4 o RC6, fai una copia di sicurezza della scheda e sostituisci il file `TeoPCE.pce` nella directory principale con [la nuova versione](https://github.com/marvelfamily/TeoPCE/releases/download/v0.2.0-rc7/TeoPCE.pce). Conserva `00TEOPCE`, i giochi e ogni eventuale registro di ripristino. Se manca la cartella `edturbo/gamedata`, creala e lasciala vuota. Espelli la scheda in modo sicuro e avvia TeoPCE. Per il prossimo aggiornamento del catalogo usa il gestore RC7.
 
 **Mac:** apri `TeoPCE Catalog Manager.app`. Il download è per Apple Silicon, firmato ad hoc e non autenticato da Apple tramite notarizzazione. Se il primo avvio viene bloccato, controlla download e checksum, quindi usa **System Settings → Privacy & Security → Open Anyway** di macOS, se disponibile. Non disattivare Gatekeeper globalmente. Non è disponibile una versione confezionata per Mac Intel.
 
@@ -34,12 +34,12 @@ Le applicazioni confezionate non richiedono un'installazione separata di Python.
 
 ```sh
 # macOS Terminal
-shasum -a 256 TeoPCE-Manager-0.2.0-rc6-macOS-arm64.zip
+shasum -a 256 TeoPCE-Manager-0.2.0-rc7-macOS-arm64.zip
 ```
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\TeoPCE-Manager-0.2.0-rc6-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\TeoPCE-Manager-0.2.0-rc7-Windows-x64.zip -Algorithm SHA256
 ```
 
 ## Selezionare e preparare
@@ -72,7 +72,7 @@ SD root/
 - Usa `.pce` oppure `.cue` con **tutte** le tracce richiamate; i nomi e le maiuscole devono corrispondere al CUE.
 - ZIP, 7z, CHD, CCD e M3U non sono input diretti. Prima estrai o converti i tuoi supporti.
 - `MODE1/2048` richiede una conversione in settori raw verificata separatamente. Il gestore la segnala senza riscrivere il disco.
-- I percorsi relativi dei giochi devono contenere ASCII stampabile ed essere più corti di 128 byte. Sono supportati al massimo 1.200 candidati per il catalogo.
+- I percorsi relativi dei giochi devono contenere ASCII stampabile ed essere più corti di 128 byte. Sono supportati al massimo 2.048 candidati per il catalogo.
 - I file SuperGrafx possono essere riconosciuti, ma sono nascosti su CoreGrafx; il loro avvio non è supportato in questa release.
 - Revisioni HuCard diverse con lo stesso nome base possono entrare in conflitto nell'archiviazione nativa dei salvataggi; i conflitti segnalati richiedono una ridenominazione consapevole.
 - Le cartelle nascoste o con prefisso underscore, `edturbo` e `00TEOPCE` sono escluse dalla normale scansione dei giochi.
@@ -112,7 +112,8 @@ Il piè di pagina mostra i controlli della schermata corrente.
 | Schermata | Controlli |
 | --- | --- |
 | Elenco giochi | Croce direzionale: selezione/pagina; **I** dettagli; **SELECT** ricerca/filtri; **RUN** gioca |
-| Dettagli | **I** immagine; **II** indietro; **SELECT** menu del gioco; **RUN** gioca; su/giù testo; sinistra/destra gioco |
+| Dettagli | **I** galleria; **II** indietro; **SELECT** menu del gioco; **RUN** gioca; su/giù testo; sinistra/destra gioco |
+| Galleria | Sinistra/destra scorre i giochi che rispettano i filtri attivi. **I** alterna copertina e schermata di gioco. **II** apre la scheda del gioco visualizzato. |
 | Menu del gioco | Avvio, preferito, trucchi, informazioni sul file, ritorno a EverDrive |
 | Trucchi | **I** attiva/disattiva e istruzioni; **SELECT** opzioni; **II** annulla; sinistra/destra pagina; **RUN** salva e torna |
 
@@ -135,7 +136,9 @@ Premi **SELECT** nella libreria per aprire **FIND AND FILTERS**. Su/giù selezio
 
 I filtri si combinano. Per esempio, scegli **Original releases + HuCard + Action**. La libreria ordinaria è in ordine A–Z; Recently opened segue l'ordine della cronologia. In questa versione non esiste l'ordinamento per anno o editore. I filtri cambiano solo l'elenco visualizzato e non spostano i file. **II** in una libreria filtrata cancella i filtri.
 
-Il titolo selezionato appare sopra l'elenco o la griglia, andando a capo se lungo. I dettagli mostrano supporto, regione, genere, anno quando noto e le informazioni disponibili su descrizione, sviluppatore ed editore. **I** alterna copertina e schermata del gioco, quando disponibili; su/giù scorre il testo e sinistra/destra passa da un gioco all'altro.
+Il titolo selezionato appare sopra l'elenco o la griglia, andando a capo se lungo. I dettagli mostrano supporto, regione, genere, anno quando noto e le informazioni disponibili su descrizione, sviluppatore ed editore. Premi **I** per aprire la galleria. Il gestore genera immagini da 192×144 pixel a partire dalle illustrazioni disponibili. Le vecchie schede possono mostrare le miniature già presenti. Un normale aggiornamento riutilizza le immagini della scheda; le vecchie miniature possono essere ingrandite senza acquisire dettagli.
+
+Per rigenerare le immagini della galleria dagli originali disponibili, usa una **scheda separata o una copia di lavoro**: esegui il backup della scheda originale, copia giochi ed `edturbo` sulla nuova scheda senza copiarvi `00TEOPCE` né `TeoPCE.pce`. In RC7 seleziona quella scheda, prepara il catalogo con le immagini online attive, controllalo e installalo, quindi espelli la scheda in sicurezza. La scheda originale resta intatta. Il nuovo catalogo non conserva impostazioni TeoPCE, preferiti, selezioni dei trucchi o modifiche salvate solo sulla scheda: ripristinali se necessario. I salvataggi in `edturbo` sono inclusi nella copia. La disponibilità delle immagini varia. In alternativa puoi sostituire singole copertine sulla scheda esistente con **Edit → Choose cover… → Save edits → Refresh collection**; controlla e installa e mantieni disponibili i file scelti. Questo comando non sostituisce le schermate di gioco.
 
 Aggiungi o rimuovi un preferito tramite **Details → SELECT → Add/Remove favorite**. Sono conservati fino a 64 preferiti e otto giochi aperti di recente. La cronologia registra le schede dei giochi aperte, non il tempo di gioco. Al riavvio TeoPCE seleziona la voce disponibile più recente della cronologia nella libreria senza filtri. Vengono salvate anche le preferenze di vista e tema.
 
@@ -207,4 +210,4 @@ Per ripristinare: chiudi il gestore, copia altrove gli attuali `TeoPCE.pce` e `0
 
 Usa il [modulo per le segnalazioni](https://github.com/marvelfamily/TeoPCE/issues/new/choose) indicando versioni, passaggi, testo dell'errore e confronto con l'avvio nativo. Oscura i percorsi assoluti personali. Non allegare giochi, BIOS, salvataggi o dump della scheda.
 
-Le verifiche manuali, di piattaforma e hardware ancora pendenti per RC6 sono in [RELEASE-STATUS.md](../RELEASE-STATUS.md). Attribuzioni e condizioni di ridistribuzione sono in [THIRD-PARTY.md](../THIRD-PARTY.md); le schede preparate conservano le attribuzioni di metadati e trucchi in `00TEOPCE/data`.
+Le verifiche manuali, di piattaforma e hardware ancora pendenti per RC7 sono in [RELEASE-STATUS.md](../RELEASE-STATUS.md). Attribuzioni e condizioni di ridistribuzione sono in [THIRD-PARTY.md](../THIRD-PARTY.md); le schede preparate conservano le attribuzioni di metadati e trucchi in `00TEOPCE/data`.

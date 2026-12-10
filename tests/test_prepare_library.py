@@ -22,12 +22,12 @@ class LibraryPreparationTests(unittest.TestCase):
                                "--library", str(library), "--output", str(output),
                                "--offline", *map(str, extra)], capture_output=True, text=True)
 
-    def check_native_readers(self, card, base):
+    def check_native_readers(self, card, base, expected=3):
         compiler = shutil.which("cc")
         if compiler is None:
             self.skipTest("C compiler unavailable for native reader integration")
         exe = base / "reader"
-        modules = ["catalog", "find", "recent", "preferences", "pack", "card_io",
+        modules = ["matches", "catalog", "find", "recent", "preferences", "pack", "card_io",
                    "launch", "game_meta", "cheat_index"]
         command = [compiler, "-std=c99", '-DTEO_APP_ROOT="00TEOPCE"',
                    "-Wno-unknown-pragmas", "-I", str(ROOT / "rom"),
@@ -37,10 +37,11 @@ class LibraryPreparationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         result = subprocess.run([str(exe), str(card)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("visible 3", result.stdout)
-        self.assertIn("category 1 2", result.stdout)
-        self.assertIn("category 2 1", result.stdout)
-        self.assertIn("launch-preflight 3", result.stdout)
+        self.assertIn(f"visible {expected}\n", result.stdout)
+        if expected == 3:
+            self.assertIn("category 1 2", result.stdout)
+            self.assertIn("category 2 1", result.stdout)
+        self.assertIn(f"launch-preflight {expected}\n", result.stdout)
 
     def fixture(self, base):
         library = base / "My collection"
@@ -210,7 +211,13 @@ class LibraryPreparationTests(unittest.TestCase):
             sys.path.insert(0, str(ROOT / "tools"))
             try:
                 installer = importlib.import_module("library_install")
-                result = installer.install(card, library, base / "backups")
+                rename = installer.os.rename
+                def same_parent_rename(source, destination):
+                    if Path(source).is_dir():
+                        self.assertEqual(Path(source).parent, Path(destination).parent)
+                    return rename(source, destination)
+                with patch.object(installer.os, "rename", side_effect=same_parent_rename):
+                    result = installer.install(card, library, base / "backups")
                 self.assertEqual(result["status"], "INSTALLED_VERIFIED")
                 self.assertEqual((library / "edturbo/settings.dat").read_bytes(), b"native settings")
                 before = {p.relative_to(library).as_posix(): p.read_bytes()
@@ -220,7 +227,7 @@ class LibraryPreparationTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 original_rename = installer.os.rename
                 def fail_application_promotion(source, target):
-                    if Path(source).name == "00TEOPCE" and Path(source).parent.name.startswith(".teopce-stage-"):
+                    if Path(target).name == "00TEOPCE" and Path(source).name.startswith(".teopce-new-"):
                         raise OSError("injected promotion failure")
                     return original_rename(source, target)
                 with patch.object(installer.os, "rename", side_effect=fail_application_promotion):
