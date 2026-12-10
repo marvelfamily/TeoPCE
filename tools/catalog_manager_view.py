@@ -83,7 +83,7 @@ def build_view(m):
         button.pack(fill="x", padx=12, pady=3)
         m.nav[key] = button
     label(rail, "PC Engine\nTurbo EverDrive Pro", color="#c4cfd3", size=11, bg=RAIL).pack(side="bottom", anchor="w", padx=24, pady=(0, 16))
-    label(rail, "DESKTOP  0.2 · RC6", color="#8ea2aa", size=9, bg=RAIL).pack(side="bottom", anchor="w", padx=24, pady=(0, 12))
+    label(rail, "DESKTOP  0.2 · RC7", color="#8ea2aa", size=9, bg=RAIL).pack(side="bottom", anchor="w", padx=24, pady=(0, 12))
 
     shell = ttk.Frame(root, padding=(28, 24, 28, 0))
     shell.pack(side="left", fill="both", expand=True)
